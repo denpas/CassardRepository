@@ -237,8 +237,10 @@ def build():
                        "selon votre préférence (la face arrière est chargée : choisir l'option payante ou accepter le numéro)."],
                  ["3", "Vérifier dans la visionneuse les 3 trous oblongs du jack (ils doivent apparaître en oblong)."],
                  ["4", "Option assemblage : cocher « PCB Assembly », face Top, puis charger <b>BOM_JLCPCB.csv</b> et "
-                       "<b>CPL_JLCPCB.csv</b>. Contrôler dans l'aperçu l'orientation de Q1, D1 (barre = cathode, côté "
-                       "JP1), D2 et D3 (cathodes vers le bas)."],
+                       "<b>CPL_JLCPCB.csv</b>. Les rotations de ce fichier intègrent la correction JLCPCB connue des boîtiers "
+                       "SOT-23 (−90° pour Q1, base JLCKicadTools). Contrôler quand même dans l'aperçu l'orientation de Q1 "
+                       "(broche 3 vers le jack), D1 (barre = cathode, côté JP1), D2 et D3 (cathodes vers le bas). "
+                       "Les deux LED sont des pièces « extended » (frais de chargement par référence)."],
                  ["5", "Les composants traversants (J1, J2, J3, J4, C1, barrettes du Nano) se soudent à la main ; "
                        "ils peuvent aussi être ajoutés en « THT assembly » si le service le propose."]], [14, 160]),
           Paragraph("Pour un autre fabricant : envoyer le même ZIP et indiquer « 2 couches, 1,6 mm, 1 oz, slots "

@@ -5,6 +5,10 @@ import board as B
 OUT = os.path.join(os.path.dirname(__file__), "..", "fabrication")
 os.makedirs(os.path.join(OUT, "assembly"), exist_ok=True)
 
+# Corrections de rotation JLCPCB par rapport à l'orientation KiCad des empreintes
+# (base JLCKicadTools, cpl_rotations_db.csv : "^SOT-23",-90 ; aucune pour SOD-123, 0603, 0805)
+ROT_JLC = {"SOT-23": -90}
+
 # lignes complémentaires (non placées sur la carte)
 extra = [dict(ref="U1-SOCK", value="Barrette femelle 1x15 2,54 mm (x2)", fp="PinSocket_1x15_P2.54mm_Vertical",
               smd=False, lcsc="C2932676", desc="Support du Nano (hauteur 8,5 mm)", mfr="Kinghelm KH-2.54FH-1X15P-H8.5")]
@@ -41,7 +45,8 @@ def write():
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         for p in B.parts:
             if p["smd"] and not p["fp"].startswith("SolderJumper"):
-                w.writerow([p["ref"], f"{p['x']:.3f}mm", f"{p['y']:.3f}mm", "Top", p["rot"]])
+                rot = (p["rot"] + ROT_JLC.get(p["fp"], 0)) % 360
+                w.writerow([p["ref"], f"{p['x']:.3f}mm", f"{p['y']:.3f}mm", "Top", rot])
     return rows
 
 if __name__ == "__main__":
