@@ -7,7 +7,7 @@ os.makedirs(os.path.join(OUT, "assembly"), exist_ok=True)
 
 # lignes complémentaires (non placées sur la carte)
 extra = [dict(ref="U1-SOCK", value="Barrette femelle 1x15 2,54 mm (x2)", fp="PinSocket_1x15_P2.54mm_Vertical",
-              smd=False, lcsc="C2977589 (à vérifier)", desc="Support du Nano (hauteur 8,5 mm)", mfr="Générique")]
+              smd=False, lcsc="C2932676", desc="Support du Nano (hauteur 8,5 mm)", mfr="Kinghelm KH-2.54FH-1X15P-H8.5")]
 
 def groups():
     g = {}

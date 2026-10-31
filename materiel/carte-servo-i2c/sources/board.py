@@ -1,5 +1,5 @@
 """
-Générateur de la carte SERVO-I2C-NANO v1.0
+Générateur de la carte SERVO-I2C-NANO rév. 1.2
 Coordonnées en mm, origine en bas à gauche, vue de dessus (Y vers le haut).
 Produit la géométrie (pads, pistes, vias, plans de masse), un DRC, et les
 données utilisées par gerbers.py / docs.
@@ -52,14 +52,16 @@ part("U1", "Arduino Nano v3 (ATmega328P)", "2x PinSocket_1x15_P2.54mm",
      X0 + 7.62, Y0 - 17.78, 0, desc="Module Arduino Nano, monté sur 2 barrettes femelles 1x15",
      mfr="Arduino A000005 (ou compatible)")
 
-# --- J1 Jack DC 5,5 x 2,1 mm (CUI PJ-002A), ouverture vers le bord haut -----
+# --- J1 Jack DC 5,5 x 2,1 mm (Same Sky PJ-002AH), ouverture vers le bord haut ---
+# Plan recommandé de la fiche PJ-002AH (rév. 1.09) : oblong 1,0 x 3,5 mm pour le contact central,
+# 1,0 x 3,0 mm pour le manchon et le contact latéral.
 Jx, Jy = 28.8, 35.3
-pad("J1", 1, "VIN_RAW", Jx, Jy, "rect", 3.5, 3.5, (3.0, 1.0))
+pad("J1", 1, "VIN_RAW", Jx, Jy, "rect", 4.3, 3.0, (3.5, 1.0))
 pad("J1", 2, "GND", Jx, Jy + 6.0, "rrect", 3.5, 3.0, (3.0, 1.0))
 pad("J1", 3, "GND", Jx - 4.7, Jy + 3.0, "rrect", 3.5, 3.5, (1.0, 3.0))
 part("J1", "Jack DC 5.5x2.1mm", "BarrelJack_CUI_PJ-002A_Horizontal", Jx, Jy, 90,
-     lcsc="C2961147 (PJ-002AH, à vérifier)", desc="Alimentation servos 4,8-8,4 V, centre +",
-     mfr="CUI/Same Sky PJ-002A")
+     lcsc="C2961147", desc="Alimentation servos 4,8-8,4 V, centre +",
+     mfr="Same Sky (CUI) PJ-002AH")
 
 # --- J2 / J3 connecteurs servo 1x3 2,54 mm (S, +, -) ------------------------
 SERVO_ROWS = {"J2": 9.5, "J3": 15.5}
@@ -70,8 +72,8 @@ for ref, sy in SERVO_ROWS.items():
     pad(ref, 2, "VSERVO", SXS[1], sy, "circle", 1.7, 1.7, 1.0)
     pad(ref, 3, "GND", SXS[2], sy, "circle", 1.7, 1.7, 1.0)
     part(ref, "Servo " + ("1" if ref == "J2" else "2"), "PinHeader_1x03_P2.54mm_Vertical",
-         SXS[1], sy, 0, lcsc="C35464 (à vérifier)", desc="Barrette mâle 1x3, ordre S / + / -",
-         mfr="Générique")
+         SXS[1], sy, 0, lcsc="C2935909 (ou équivalent)", desc="Barrette mâle 1x3, ordre S / + / -",
+         mfr="DEALON DZ254R-11-03-63 (ou générique)")
 
 # --- J4 bus I2C, JST XH 4 pts vertical (GND, +5V, SDA, SCL) ------------------
 XHX = 22.5
@@ -79,14 +81,14 @@ XH_Y = [20.5, 23.0, 25.5, 28.0]
 for i, (net) in enumerate(["GND", "+5V", "SDA", "SCL"]):
     pad("J4", i + 1, net, XHX, XH_Y[i], "rrect" if i == 0 else "oval", 1.95, 1.7, 0.95)
 part("J4", "I2C (GND/+5V/SDA/SCL)", "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
-     XHX, sum(XH_Y) / 4, 90, lcsc="C158012 (à vérifier)", desc="Connecteur JST XH 4 points", mfr="JST B4B-XH-A")
+     XHX, sum(XH_Y) / 4, 90, lcsc="C144395", desc="Connecteur JST XH 4 points", mfr="JST B4B-XH-A(LF)(SN)")
 
 # --- C1 470 uF radial 6,3 mm ----------------------------------------------
 C1x, C1y = 26.3, 3.8
 pad("C1", 2, "GND", C1x - 1.25, C1y, "circle", 1.6, 1.6, 0.8)
 pad("C1", 1, "VSERVO", C1x + 1.25, C1y, "rect", 1.6, 1.6, 0.8)
 part("C1", "470uF 10V", "CP_Radial_D6.3mm_P2.50mm", C1x, C1y, 180,
-     lcsc="C134793 (à vérifier)", desc="Réservoir rail servos, électrolytique 6,3x11 mm", mfr="Générique 105°C low-ESR")
+     lcsc="C432359", desc="Réservoir rail servos, électrolytique 6,3x11 mm", mfr="Rubycon 10YXJ470M6.3X11")
 
 # --- SMD -----------------------------------------------------------------
 def r0603(ref, val, x, y, rot, n1, n2, lcsc, desc=""):
@@ -123,7 +125,7 @@ r0603("R2", "1k", 32.3, 22.0, 90, "LED_A", "VSERVO", "C21190", "Limitation LED")
 pad("D2", 1, "GND", 32.3, 19.2 - 0.7875, "rrect", 0.95, 0.875, smd=True)   # cathode en bas
 pad("D2", 2, "LED_A", 32.3, 19.2 + 0.7875, "rrect", 0.95, 0.875, smd=True)
 part("D2", "LED verte", "LED_0603_1608Metric", 32.3, 19.2, 90, True, "C72043",
-     "Témoin présence alim servos", "Hubei KENTO 19-217/GHC")
+     "Témoin présence alim servos", "Everlight 19-217/GHC-YR1S2/3T")
 
 # Résistances série servos
 r0603("R5", "220R", 19.0, 10.6, 90, "SERVO1_SIG", "SERVO1_MCU", "C22962", "Protection sortie servo 1")
@@ -206,8 +208,8 @@ LEDX = 28.1   # coordonnée avant décalage DX
 r0603("R7", "1k", LEDX, 18.225, 90, "LED_ACT_A", "LED_ACT", "C21190", "Limitation LED activité")
 pad("D3", 1, "GND", LEDX, 15.6 - 0.7875, "rrect", 0.95, 0.875, smd=True)    # cathode en bas
 pad("D3", 2, "LED_ACT_A", LEDX, 15.6 + 0.7875, "rrect", 0.95, 0.875, smd=True)
-part("D3", "LED jaune", "LED_0603_1608Metric", LEDX, 15.6, 90, True, "C72038 (à vérifier)",
-     "Témoin d'activité : commande transmise à un servo", "Hubei KENTO 19-217/Y5C")
+part("D3", "LED jaune", "LED_0603_1608Metric", LEDX, 15.6, 90, True, "C72038",
+     "Témoin d'activité : commande transmise à un servo", "Everlight 19-213/Y2C-CQ2R2L/3T(CY)")
 tr("LED_ACT", 0.3, NANO_PIN["A3"], (LEDX, NANO_PIN["A3"][1]))
 tr("LED_ACT_A", 0.3, (LEDX, 17.4), (LEDX, 15.6 + 0.7875))
 tr("GND", 0.4, (LEDX, 15.6 - 0.7875), (LEDX, 13.4)); via("GND", LEDX, 13.4)

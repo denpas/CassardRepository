@@ -42,3 +42,13 @@ Montage Arduino le plus petit possible pour piloter 2 servos à partir d'ordres 
 - Nouveau firmware `firmware/maitre_uno_r4_wifi` : WiFiS3, page de commande sur le port 80, WebSocket sur le port 81 (bibliothèque WebSockets de Links2004 ≥ 2.5.1, sous-protocole « text.phpoc » accepté), commandes S1=90, U1=1500, R1, ?, trames I2C dans `carte_servo.cpp` à adapter au protocole de Pascal, matrice de LED du R4 en témoin d'activité.
 - Migration d'une page PHPOC : remplacer ws://ip/remote_push par ws://ip:81/.
 - Documentation passée en rév. 1.2 (section 10 + schéma de câblage).
+
+## 9. Vérification complète avant fabrication (31/10/2026, carte rév. 1.2, dossier rév. 1.4)
+- Une étude d'alimentation des servos par USB-C a été abandonnée : la carte garde le jack DC.
+- Contrôles : DRC des scripts ; relecture indépendante des Gerber et perçages commités (isolements, bord, couronnes, continuité des 16 nets, courts-circuits, vernis, crème, sérigraphie) ; empreinte du jack comparée à la fiche PJ-002AH rév. 1.09 ; brochage du Nano ; compilation des trois firmwares ; codes LCSC recherchés un par un.
+- Corrections :
+  - oblong du contact central du jack porté de 1 x 3 à **1 x 3,5 mm** (plan recommandé PJ-002AH) ;
+  - **crème à braser retirée des ponts JP1/JP2** : écart de 0,3 mm, l'assemblage aurait pu les fermer ;
+  - sérigraphie : textes épaissis et contours à 0,16 mm (minimum fabricant 0,15 mm), traits rognés déplacés ;
+  - codes LCSC : **J4 C158012 était un JST 2 points** (B2B-XH-A) -> C144395 (B4B-XH-A) ; C1 -> C432359 (Rubycon) ; barrettes J2/J3 -> C2935909, barrettes du Nano -> C2932676 ; fabricants des LED corrigés (Everlight) ;
+  - courant : le PJ-002AH est donné pour 5 A ; limite réelle ≈ 3 A en continu par Q1 (SOT-23).

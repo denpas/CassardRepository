@@ -8,7 +8,7 @@ from matplotlib.font_manager import FontProperties
 import board as B
 
 NAME = "SERVO_I2C_NANO"
-REV = "1.1"
+REV = "1.2"
 OUT = os.path.join(os.path.dirname(__file__), "..", "fabrication", "gerber")
 FONT = FontProperties(family="DejaVu Sans", weight="bold")
 
@@ -20,7 +20,7 @@ def text_poly(s, x, y, size=1.1, rot=0, anchor="c", mirror=False):
     for r in rings:
         if r.is_valid and r.area > 0:
             g = g.symmetric_difference(r)
-    g = g.buffer(0.02, 4)
+    g = g.buffer(0.035, 4)                 # traits >= 0,15 mm (minimum des fabricants)
     minx, miny, maxx, maxy = g.bounds
     cx = {"c": (minx + maxx) / 2, "l": minx, "r": maxx}[anchor]
     g = affinity.translate(g, -cx, -(miny + maxy) / 2)
@@ -29,10 +29,10 @@ def text_poly(s, x, y, size=1.1, rot=0, anchor="c", mirror=False):
     g = affinity.rotate(g, rot, origin=(0, 0))
     return affinity.translate(g, x, y)
 
-def line(*pts, w=0.15):
+def line(*pts, w=0.16):
     return LineString(pts).buffer(w / 2, 8)
 
-def rect_outline(x0, y0, x1, y1, w=0.15):
+def rect_outline(x0, y0, x1, y1, w=0.16):
     return line((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0), w=w)
 
 # ------------------------------------------------------------- sérigraphie
@@ -40,7 +40,7 @@ def silk_top():
     s = []
     T = lambda *a, **k: s.append(text_poly(*a, **k))
     # Arduino Nano : contour + repères
-    s.append(rect_outline(0.73, 0.2, 18.51, 43.18))
+    s.append(rect_outline(0.73, 0.4, 18.51, 43.18))
     T("ARDUINO NANO", 7.0, 21.5, 1.4, rot=90)
     T("USB", 9.62, 1.6, 1.1)
     s.append(line((7.4, 1.7), (8.0, 0.7))); s.append(line((8.6, 1.7), (8.0, 0.7)))   # flèche
@@ -54,28 +54,28 @@ def silk_top():
     T("4.8-8.4V", 24.50, 42.1, 0.9)
     T("J1", 25.70, 46.8, 0.9)
     s.append(line((35.40, 39.0), (36.50, 39.0)))               # + centre symbole
-    s.append(rect_outline(B.Jx - 4.5, B.Jy - 0.8, B.Jx + 4.5, B.H - 0.2))
+    s.append(rect_outline(B.Jx - 4.5, B.Jy - 0.8, B.Jx + 4.5, B.H - 0.4))
     # servos
     T("SERVO1", 26.60, 11.55, 0.95)
     T("SERVO2", 26.60, 17.45, 0.95)
     for row in B.SERVO_ROWS.values():
         for x, lab in zip(B.SXS, ["S", "+", "-"]):
             T(lab, x, row - 1.55, 0.95)
-        s.append(rect_outline(B.SXS[0] - 1.35, row - 1.35, B.SXS[2] + 1.35, row + 1.35, 0.12))
+        s.append(rect_outline(B.SXS[0] - 1.35, row - 1.35, B.SXS[2] + 1.35, row + 1.35, 0.16))
     # I2C
     for y, lab in zip(B.XH_Y, ["GND", "5V", "SDA", "SCL"]):
         T(lab, 28.25, y, 0.75)
     T("I2C J4", 26.10, 30.25, 0.85)
-    s.append(rect_outline(B.XHX - 2.35, B.XH_Y[0] - 2.45, B.XHX + 3.4, B.XH_Y[3] + 2.45, 0.12))
+    s.append(rect_outline(B.XHX - 2.35, B.XH_Y[0] - 2.45, B.XHX + 3.4, B.XH_Y[3] + 2.45, 0.16))
     # C1
-    s.append(Point(B.C1x, B.C1y).buffer(3.25, 32).exterior.buffer(0.075, 8))
+    s.append(Point(B.C1x, B.C1y).buffer(3.25, 32).exterior.buffer(0.08, 8))
     T("+", B.C1x + 2.9, B.C1y + 2.7, 1.2)
     T("C1", B.C1x - 0.1, 6.3, 0.85)
     # petits composants
     T("Q1", 35.90, 31.0, 0.8)
     T("R1", 30.00, 31.4, 0.75)
     T("D1", 31.90, 28.2, 0.75)
-    s.append(line((30.85, 26.25), (30.85, 27.75), w=0.2))     # barre cathode D1
+    s.append(line((31.15, 26.25), (31.15, 27.75), w=0.2))     # barre cathode D1
     T("JP1", 32.10, 24.9, 0.75)
     T("ACT", 31.6, 20.55, 0.75)
     T("PWR", 35.80, 15.7, 0.7)
@@ -115,7 +115,8 @@ def mask_openings(layer):
     return unary_union(g)
 
 def paste():
-    return unary_union([B.pad_poly(p) for p in B.pads if p["smd"]])
+    # pas de crème sur les ponts à souder : ils doivent rester ouverts après l'assemblage
+    return unary_union([B.pad_poly(p) for p in B.pads if p["smd"] and not p["ref"].startswith("JP")])
 
 def copper_geom(layer):
     feats, pour = B.copper(layer)
@@ -141,7 +142,7 @@ def region(ring):
     return out
 
 def write_gerber(fname, function, geom, polarity="Positive", outline=False):
-    now = datetime.datetime(2026, 10, 27, 9, 0).isoformat()
+    now = datetime.datetime(2026, 10, 31, 9, 0).isoformat()
     L = [f"%TF.GenerationSoftware,Claude,servo_i2c_gen,{REV}*%",
          f"%TF.CreationDate,{now}*%",
          f"%TF.ProjectId,{NAME},0001,rev{REV}*%",

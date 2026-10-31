@@ -133,7 +133,7 @@ cap_v(95, yw, yw - 22, "C1", "470µF 10V", polar=True); gnd(95, yw - 22); dot(95
 res_v(112, yw, yw - 14, "R2", "1k")
 diode_shape(112, yw - 19, "down", led=True); W((112, yw - 14), (112, yw - 17)); W((112, yw - 21), (112, yw - 25))
 txt(119, yw - 19, "D2 LED\nverte", ha="left"); gnd(112, yw - 25); dot(112, yw)
-txt(79, 118, "Entrée 4,8 à 8,4 V (selon servos), 2,5 A max (jack)", fs=6.5)
+txt(79, 118, "Entrée 4,8 à 8,4 V (selon servos), ≈ 3 A en continu (Q1), jack 5 A", fs=6.5)
 
 # =============== 2. SORTIES SERVOS =============== #
 block(153, 112, 135, 89, "2 - SORTIES SERVOS")
@@ -201,7 +201,7 @@ txt(220, 17, "Autres broches non connectées (disponibles sur le Nano).\nLe Nano
 ax.add_patch(Rectangle((200, 5), 92, 0.01, lw=0))
 ax.add_patch(Rectangle((153, 5), 0.01, 0.01, lw=0))
 ax.add_patch(Rectangle((186, 191.5), 102, 0.01, lw=0))
-ax.text(150, 203.5, "SERVO-I2C NANO - Schéma électrique - Rév. 1.1 - 27/10/2026 - Feuille 1/1",
+ax.text(150, 203.5, "SERVO-I2C NANO - Schéma électrique - Rév. 1.2 - 31/10/2026 - Feuille 1/1",
         fontsize=9, ha="center", va="center", weight="bold")
 
 fig.savefig(os.path.join(OUT, "schematic.png"), dpi=220)

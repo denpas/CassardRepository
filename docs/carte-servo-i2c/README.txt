@@ -1,4 +1,4 @@
-SERVO-I2C NANO - Dossier rév. 1.3 - 29/10/2026 (carte rév. 1.1)
+SERVO-I2C NANO - Dossier rév. 1.4 - 31/10/2026 (carte rév. 1.2)
 =========================================
 
 Carte esclave I2C pilotant 2 servomoteurs, à base d'Arduino Nano.
@@ -30,10 +30,10 @@ CONTENU (chemins depuis la racine du dépôt CassardRepository)
 
 COMMANDE PCB (rappel)
   2 couches - FR-4 1,6 mm - cuivre 1 oz - HASL sans plomb - 37,5 x 49 mm
-  3 trous oblongs métallisés (jack) inclus dans le fichier PTH (G85)
+  3 trous oblongs métallisés (jack : 1 x 3,5 mm centre, 1 x 3 mm manchon et contact) dans le fichier PTH (G85)
 
 BROCHAGES
-  J1 jack   : centre = + servos (4,8-8,4 V), manchon = GND
+  J1 jack   : centre = + servos (4,8-8,4 V), manchon = GND ; PJ-002AH (5 A), ≈ 3 A en continu (Q1)
   J2/J3     : S + -   (servo 1 = A0, servo 2 = A1)
   J4 JST XH : 1 GND, 2 +5V (alimente le Nano), 3 SDA (A4), 4 SCL (A5)
   JP2       : fermer pour activer les pull-ups 4k7
@@ -51,4 +51,11 @@ VÉRIFICATIONS EFFECTUÉES
   - Gerber et perçages relus avec un lecteur indépendant (gerbonara)
   - Firmwares compilés avec arduino-cli (29/10/2026) : servo_i2c_nano et test_maitre (Nano, bibliothèque
     Servo 1.3.0), maitre_uno_r4_wifi (UNO R4 WiFi, WebSockets 2.7.2)
-  - Codes LCSC marqués « à vérifier » : à confirmer au moment de la commande
+  - Vérification complète avant fabrication (31/10/2026, carte rév. 1.2) :
+      * Gerber et perçages relus par un lecteur indépendant : isolement min. 0,30 mm, cuivre/bord 0,40 mm,
+        couronnes >= 0,30 mm, 16 nets continus, aucun court-circuit, vernis ouvert sur toutes les pastilles
+      * empreinte du jack comparée à la fiche PJ-002AH rév. 1.09 ; brochage du Nano comparé au plan
+      * corrigé : oblong du contact central du jack 1 x 3 -> 1 x 3,5 mm ; crème à braser retirée de JP1/JP2
+        (risque de pont) ; sérigraphie épaissie (traits >= 0,15 mm) ; codes LCSC (J4 = C144395, C1 = C432359,
+        barrettes C2935909 / C2932676, fabricants des LED)
+  - Codes LCSC contrôlés le 31/10/2026 : confirmer stock et prix au moment de la commande

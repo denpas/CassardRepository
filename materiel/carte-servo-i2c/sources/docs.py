@@ -67,7 +67,7 @@ def img(name, width_mm):
 def footer(c, doc):
     c.saveState()
     c.setFont("DV", 7.5); c.setFillColor(colors.HexColor("#666"))
-    c.drawString(18 * mm, 10 * mm, "SERVO-I2C NANO - Dossier technique - Rév. 1.3 - 29/10/2026")
+    c.drawString(18 * mm, 10 * mm, "SERVO-I2C NANO - Dossier technique - Rév. 1.4 - 31/10/2026")
     c.drawRightString(192 * mm, 10 * mm, f"Page {doc.page}")
     c.setStrokeColor(ACC); c.setLineWidth(0.6); c.line(18 * mm, 13 * mm, 192 * mm, 13 * mm)
     c.restoreState()
@@ -86,7 +86,7 @@ def build():
     s += [Spacer(1, 18 * mm), P("SERVO-I2C NANO", "title"),
           P("Carte esclave I2C de pilotage de 2 servomoteurs<br/>à base d'Arduino Nano", "sub"),
           Spacer(1, 6 * mm),
-          P("Dossier technique - Révision 1.3 - 29 octobre 2026<br/>Carte rév. 1.1 - maître Arduino UNO R4 WiFi", "p"), Spacer(1, 6 * mm),
+          P("Dossier technique - Révision 1.4 - 31 octobre 2026<br/>Carte rév. 1.2 - maître Arduino UNO R4 WiFi", "p"), Spacer(1, 6 * mm),
           img("pcb_top.png", 95), Spacer(1, 6 * mm),
           table([["Contenu du dossier", ""],
                  ["1. Présentation et caractéristiques", "6. Nomenclature (BOM)"],
@@ -109,7 +109,7 @@ def build():
                  ["Bus de commande", "I2C esclave 5 V, adresse configurable (0x40 par défaut), 100 / 400 kHz"],
                  ["Connecteur I2C", "JST XH 4 points (verrouillable, détrompé) : GND / +5V / SDA / SCL"],
                  ["Sorties servos", "2 x barrette 1x3 au pas de 2,54 mm, ordre standard S / + / -"],
-                 ["Alimentation servos", "Jack DC 5,5 x 2,1 mm, centre +, 4,8 à 8,4 V, 2,5 A max (limite du jack)"],
+                 ["Alimentation servos", "Jack DC 5,5 x 2,1 mm, centre +, 4,8 à 8,4 V ; environ 3 A en continu (limite thermique de Q1, jack donné pour 5 A)"],
                  ["Alimentation logique", "+5V du bus I2C (par défaut) ou rail servo via diode (option JP1)"],
                  ["Protections", "Inversion de polarité (P-MOSFET), résistances série 220 Ω sur les signaux, réservoir 470 µF"],
                  ["Signalisation", "LED verte « PWR » : alimentation servos présente ; LED jaune « ACT » (A3) : flash à chaque commande transmise à un servo"],
@@ -191,7 +191,7 @@ def build():
                  ["Dimensions", f"{B.W:.1f} x {B.H:.1f} mm, contour rectangulaire"],
                  ["Piste / isolement min.", "0,30 mm / 0,30 mm (plans), 0,20 mm (DRC pistes)"],
                  ["Perçage min. / via", "0,40 mm (vias Ø 0,8 mm, couverts de vernis)"],
-                 ["Trous oblongs", "3 (jack J1), 1,0 x 3,0 mm, métallisés - définis en G85 dans le fichier PTH"],
+                 ["Trous oblongs", "3 (jack J1) : 1,0 x 3,5 mm (contact central), 1,0 x 3,0 mm (manchon, contact latéral), métallisés - définis en G85 dans le fichier PTH"],
                  ["Vernis épargne / sérigraphie", "Vert / blanc (au choix)"],
                  ["Finition", "HASL sans plomb (ENIG possible)"],
                  ["Trous non métallisés", "2 x Ø 2,7 mm (fixation M2,5) - fichier NPTH séparé"]], [50, 124]),
@@ -216,9 +216,9 @@ def build():
     s += [P("6. Nomenclature (BOM)", "h1"),
           table(rows, [20, 9, 33, 46, 36, 30]),
           Spacer(1, 3 * mm),
-          P("Les codes LCSC des CMS correspondent à des références « basic » courantes de JLCPCB. Ceux marqués « à "
-            "vérifier » (connecteurs, électrolytique) doivent être confirmés dans le catalogue au moment de la "
-            "commande ; toute référence équivalente de même empreinte convient. Le Nano et ses barrettes ne sont pas "
+          P("Les codes LCSC ont été contrôlés le 31/10/2026 (références et fabricants). La disponibilité et le prix "
+            "évoluent : les confirmer dans le catalogue au moment de la commande ; toute référence équivalente de "
+            "même empreinte convient. Le Nano et ses barrettes ne sont pas "
             "assemblés par le fabricant.", "small"),
           P("Coût indicatif (5 cartes, hors port)", "h2"),
           P("PCB nu : quelques euros les 5 ; assemblage CMS économique : environ 10 à 25 € selon les frais de "
@@ -358,15 +358,17 @@ def build():
             "adapter cette fonction si votre page envoie un autre format de message."),
           PageBreak(),
           P("11. Points de vigilance", "h1"),
-          P("• <b>Courant</b> : le jack PJ-002A est donné pour 2,5 A. Pour deux servos puissants (calage > 1,5 A "
+          P("• <b>Courant</b> : le jack PJ-002AH est donné pour 5 A, mais Q1 (SOT-23) limite le courant continu à "
+            "environ 3 A (pointes plus fortes admises). Pour deux servos puissants (calage > 1,5 A "
             "chacun), utiliser une alimentation adaptée et envisager un bornier à vis en révision 2. "
             "• <b>Tension</b> : C1 est en 10 V ; ne pas dépasser 8,4 V sur J1. "
             "• <b>Longueur du bus I2C</b> : prévu pour quelques dizaines de centimètres ; au-delà, abaisser la "
             "fréquence à 100 kHz voire utiliser un prolongateur de bus (P82B715...). "
             "• <b>Hauteur</b> : le Nano sur barrettes femelles de 8,5 mm laisse la place aux CMS placés dessous "
             "(R3, R4, JP2) ; ne pas souder le Nano à plat. "
-            "• <b>Empreinte du jack</b> : conforme au plan recommandé du PJ-002A (oblongs 1 x 3 mm) ; si vous "
-            "choisissez un autre modèle, vérifiez sa compatibilité avec ce plan avant commande. "
+            "• <b>Empreinte du jack</b> : conforme au plan recommandé de la fiche PJ-002AH rév. 1.09 (oblong "
+            "1 x 3,5 mm pour le contact central, 1 x 3 mm pour les deux autres) ; si vous choisissez un autre "
+            "modèle, vérifiez sa compatibilité avec ce plan avant commande. "
             "• <b>Validation</b> : le DRC (isolements, connectivité) a été vérifié par script et les Gerber relus avec "
             "un lecteur indépendant ; il est recommandé de commander d'abord une petite série de prototypes."),
           P("Emplacement dans le dépôt CassardRepository", "h2"),
@@ -380,7 +382,10 @@ def build():
           table([["Rév.", "Date", "Modification"], ["1.0", "27/10/2026", "Version initiale (Arduino Nano)"],
                  ["1.1", "27/10/2026", "Connecteurs décalés de 3,5 mm (dégagement Nano), carte 37,5 x 49 mm ; ajout LED d'activité D3/R7 sur A3"],
                  ["1.2", "29/10/2026", "Maître Arduino UNO R4 WiFi (remplace UNO + PHPOC) : firmware WiFi/WebSocket, câblage, migration. Carte inchangée (rév. 1.1)"],
-                 ["1.3", "29/10/2026", "Dossier intégré au dépôt CassardRepository : nouveaux emplacements (docs/, materiel/, firmware/). Carte inchangée (rév. 1.1)"]], [15, 25, 134]),
+                 ["1.3", "29/10/2026", "Dossier intégré au dépôt CassardRepository : nouveaux emplacements (docs/, materiel/, firmware/). Carte inchangée (rév. 1.1)"],
+                 ["1.4", "31/10/2026", "Vérification avant fabrication, carte rév. 1.2 : oblong du contact central du jack porté à 1 x 3,5 mm "
+                                       "(fiche PJ-002AH) ; plus de crème à braser sur JP1/JP2 ; sérigraphie épaissie (traits ≥ 0,15 mm) ; "
+                                       "codes LCSC corrigés (J4 C144395 au lieu d'un JST 2 points, C1, barrettes, fabricants des LED)"]], [15, 25, 134]),
           ]
     doc.build(s)
     return out
