@@ -9,6 +9,9 @@ CONTENU (chemins depuis la racine du dépôt CassardRepository)
   docs/Carte_Tourelle100mm/img/schematic.pdf|svg|png          Schéma électrique
   docs/Carte_Tourelle100mm/img/pcb_top.png, pcb_bottom.png    Rendus de la carte
   docs/Carte_Tourelle100mm/img/assembly_top.png               Plan d'assemblage
+  docs/Carte_Tourelle100mm/apercu_3d.html                     Aperçu 3D interactif (ouvrir dans un navigateur, ou
+                                          outils/ouvrir-apercu-3d.sh) ; img/apercu_3d.png = capture
+  docs/Carte_Tourelle100mm/Interconnexion_R4_Tourelle100mm.pptx   Présentation : interconnexion avec le UNO R4 WiFi
 
   materiel/Carte_Tourelle100mm/fabrication/Carte_Tourelle100mm_gerber.zip   >>> FICHIER À ENVOYER AU FABRICANT <<<
   materiel/Carte_Tourelle100mm/fabrication/gerber/                     Gerber RS-274X X2 + perçages Excellon (détail)

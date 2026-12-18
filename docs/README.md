@@ -18,6 +18,8 @@
 | [Présentation](./Carte_Tourelle100mm/README.txt) | Brochages, commande du PCB, vérifications effectuées |
 | [Historique de conception](./Carte_Tourelle100mm/RECAP_CONVERSATION.md) | Choix, révisions, prestataires et coûts |
 | [Images](./Carte_Tourelle100mm/img/) | Schéma (PDF, SVG, PNG), rendus de la carte, plan d'assemblage, câblage |
+| [Aperçu 3D interactif](./Carte_Tourelle100mm/apercu_3d.html) | Carte à l'échelle avec Nano, jack, connecteurs (se tourne à la souris) ; relancer avec `outils/ouvrir-apercu-3d.sh` |
+| [Interconnexion R4 WiFi / Carte_Tourelle100mm (PowerPoint)](./Carte_Tourelle100mm/Interconnexion_R4_Tourelle100mm.pptx) | Alimentations, bus I2C, câblage J4, points de firmware à adapter, mise en service |
 
 Les fichiers de fabrication et les scripts qui génèrent carte, Gerber et dossier
 sont dans [materiel/Carte_Tourelle100mm](../materiel/Carte_Tourelle100mm/).
