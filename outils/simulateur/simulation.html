@@ -25,8 +25,6 @@ main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
 .phone-frame { position: relative; height: 100%; background: #000; border-radius: 52px; padding: 12px; box-shadow: 0 0 0 2px #3a3f47, 0 20px 50px rgba(0,0,0,.6);
 	transform-origin: top left; }
 .phone-frame iframe { width: 390px; height: 844px; border: 0; border-radius: 42px; display: block; background: #101215; }
-.phone-pass { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
-	font: 600 13px ui-monospace, Menlo, monospace; color: #1b2430; background: rgba(255,255,255,.85); border: 1px solid #c9d1da; border-radius: 999px; padding: 6px 14px; }
 .phone-caption { color: var(--muted); text-align: center; margin-top: 8px; font-size: 12px; }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .grow { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -96,7 +94,7 @@ main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
 </header>
 <main>
 	<section class="phone">
-		<div class="phone-frame" id="phone"><iframe id="app" src="/index.html" title="Application de pilotage"></iframe><div class="phone-pass">Mot de passe: cassard</div></div>
+		<div class="phone-frame" id="phone"><iframe id="app" src="/index.html" title="Application de pilotage"></iframe></div>
 	</section>
 
 	<div class="col">

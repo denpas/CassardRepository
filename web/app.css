@@ -1317,3 +1317,14 @@ body.turret-page {
 .turret-trim-elevation .trim-step {
 	font-size: 6px;
 }
+
+/* Rappel du mot de passe en bas de l'écran de connexion */
+.login-hint {
+	bottom: max(18px, env(safe-area-inset-bottom));
+	color: var(--muted);
+	font: 600 13px ui-monospace, Menlo, monospace;
+	left: 0;
+	position: fixed;
+	right: 0;
+	text-align: center;
+}
