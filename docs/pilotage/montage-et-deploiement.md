@@ -106,7 +106,7 @@ interroge que 10 fois par seconde, sauf pendant le chargement d'une page.
 - Une commande de tourelle doit etre `1,4,azimut,elevation,255` (azimut 0-180,
   l'interface envoie 30-150; elevation 0-80) et aboutir a l'adresse I2C 1.
 - Toutes les trames passent signees (`<trame>|<sequence>|<mac>`); dans la
-  console de diagnostic, saisir la trame seule, la page la signe. Si le temoin
+  console, saisir la trame seule, la page la signe. Si le temoin
   affiche « Mot de passe refuse », la cle du navigateur ne correspond pas a
   `CassardSecret.h` : verifier le mot de passe ou regenerer la cle et
   televerser a nouveau le central.

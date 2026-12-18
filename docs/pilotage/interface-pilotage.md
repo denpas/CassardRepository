@@ -20,8 +20,7 @@ poignées caoutchouc, sérigraphies, accents orange et trims. Ils sont conçus p
 zones de sécurité comprises) et restent centrés sur un écran plus large. Le
 voyant orange du pupitre s'allume une fois connecté.
 
-Les autres écrans (connexion, tableau de bord, instruments, sons & lumières,
-diagnostic) gardent la présentation en cartes claires.
+Les autres écrans (connexion, tableau de bord, console) gardent la présentation en cartes claires.
 
 Tous les écrans partagent le même bandeau bleu marine, sur une ligne et aux
 mêmes positions : logo CASSARD (retour au tableau de bord), titre de l'écran,
@@ -34,8 +33,7 @@ Saisir le mot de passe, c'est se connecter au bateau. La page de connexion
 ouvre la coquille `web/pilotage.html`, qui établit aussitôt **une seule
 liaison** avec le module central et la garde pendant toute la session :
 
-- les écrans (menu, propulsion, tourelle, instruments, sons & lumières,
-  diagnostic) s'affichent dans des cadres qui restent chargés : passer d'un
+- les écrans (menu, propulsion, tourelle, console) s'affichent dans des cadres qui restent chargés : passer d'un
   écran à l'autre ne coupe pas la liaison et conserve les réglages (le moteur
   garde sa consigne pendant qu'on règle la tourelle) ; le bouton retour du
   navigateur ramène à l'écran précédent ;
@@ -63,7 +61,7 @@ bateau ». Voir [securite.md](./securite.md).
 ### 2. Tableau de bord — `web/_CassardMenu.html`
 
 Présente sous forme de cartes les accès à Propulsion & direction, Tourelle
-100 mm, Instruments, Sons & lumières et à la Console de diagnostic. Le lien
+100 mm et à la Console. Le lien
 « Déconnecter » coupe la liaison et efface la clé de pilotage de l'onglet. Les pages de commande
 renvoient vers la connexion si aucune clé n'est présente. Les réglages Wi-Fi se
 font dans le firmware (`CassardWifi.h`), plus depuis une page.
@@ -133,22 +131,7 @@ tribord) ; l'élévation servo vaut l'angle du canon (0 à 80). **Le sens de
 rotation réel du servo d'azimut et la course mécanique jusqu'à 80° doivent être
 vérifiés sur la maquette** avant usage.
 
-### 5. Instruments — `web/_CassardInstruments.html`
-
-La page affiche cinq indicateurs en tr/min et en pourcentage : moteur gauche,
-arbre gauche, puissance, arbre droit et moteur droit. Leurs plages et zones
-visuelles sont configurées sur les jauges de la page. Le protocole ne fournit
-actuellement pas de retour d'état des modules vers le navigateur : ces
-indicateurs ne constituent donc pas une télémétrie réelle tant qu'une source de
-mesures n'est pas raccordée.
-
-### 6. Sons & lumières — `web/_CassardSonsEtLumieres.html`
-
-Présente l'écran du module et son état de connexion. Il indique que les
-commandes ne sont pas disponibles dans la version actuelle; aucune commande de
-son ou d'éclairage n'est implémentée dans cet écran.
-
-### 7. Console de diagnostic — `web/_CassardDebug.html`
+### 5. Console — `web/_CassardDebug.html`
 
 Permet de saisir une trame brute (par exemple `2,14,255`), de l'envoyer sur la
 connexion active — la page la signe automatiquement — et d'effacer l'historique
