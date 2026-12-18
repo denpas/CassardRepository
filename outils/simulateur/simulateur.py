@@ -62,6 +62,7 @@ def serial(text):
 class PropulsionNano:
     """Reproduit PropulsionCONTControler.h (module I2C 2)."""
     AMPLITUDE = 254 - 64
+    PIVOT_SEUIL = 20   # % : PivotPowerThreshold du firmware
 
     def __init__(self):
         self.power = 0
@@ -81,7 +82,12 @@ class PropulsionNano:
         if power == 0:
             return 0, 0
         # SimulationModuleProportionnel.xlsx : puissance +/- angle x (proportion x 2 / puissance)
-        adjust = self.c_div(angle * self.mode * 2, power)
+        # Sous PIVOT_SEUIL, l'écart décroît linéairement vers 0 au lieu de diverger : pivotement lent,
+        # comme avec un propulseur d'étrave (identique au firmware).
+        num, p = angle * self.mode * 2, abs(power)
+        adjust = self.c_div(num, p) if p >= self.PIVOT_SEUIL else self.c_div(num * p, self.PIVOT_SEUIL ** 2)
+        if power < 0:
+            adjust = -adjust
         clamp = lambda v: max(-100, min(100, v))
         return clamp(power + adjust), clamp(power - adjust)
 
@@ -345,6 +351,14 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
             body = DASHBOARD.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if self.path == "/uno-r4-wifi.png":
+            body = (ICI / "uno-r4-wifi.png").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

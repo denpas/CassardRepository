@@ -1,0 +1,19 @@
+%TF.GenerationSoftware,Claude,propulsion_gen,1.0*%
+%TF.CreationDate,2026-10-31T18:00:00*%
+%TF.ProjectId,Carte_Propulsion,0001,rev1.0*%
+%TF.SameCoordinates,Original*%
+%TF.FileFunction,Profile,NP*%
+%TF.FilePolarity,Positive*%
+%FSLAX46Y46*%
+%MOMM*%
+G04 Generated for Carte_Propulsion*
+%ADD10C,0.100000*%
+%LPD*%
+G01*
+D10*
+X0Y0D02*
+X82000000Y0D01*
+X82000000Y80000000D01*
+X0Y80000000D01*
+X0Y0D01*
+M02*

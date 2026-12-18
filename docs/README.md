@@ -10,17 +10,28 @@
 | [Interface de pilotage](./pilotage/interface-pilotage.md) | Écrans de l'application web |
 | [Montage et déploiement](./pilotage/montage-et-deploiement.md) | Brochage, câblage du R4 WiFi, compilation, téléversement, dépannage |
 
-## Carte SERVO-I2C NANO
+## Carte_Tourelle100mm
 
 | Document | Contenu |
 | --- | --- |
-| [Dossier technique (PDF)](./carte-servo-i2c/SERVO_I2C_NANO_Documentation.pdf) | Schéma, carte, fabrication, firmware, câblage du maître R4 WiFi |
-| [Présentation](./carte-servo-i2c/README.txt) | Brochages, commande du PCB, vérifications effectuées |
-| [Historique de conception](./carte-servo-i2c/RECAP_CONVERSATION.md) | Choix, révisions, prestataires et coûts |
-| [Images](./carte-servo-i2c/img/) | Schéma (PDF, SVG, PNG), rendus de la carte, plan d'assemblage, câblage |
+| [Dossier technique (PDF)](./Carte_Tourelle100mm/Carte_Tourelle100mm_Documentation.pdf) | Schéma, carte, fabrication, firmware, câblage du maître R4 WiFi |
+| [Présentation](./Carte_Tourelle100mm/README.txt) | Brochages, commande du PCB, vérifications effectuées |
+| [Historique de conception](./Carte_Tourelle100mm/RECAP_CONVERSATION.md) | Choix, révisions, prestataires et coûts |
+| [Images](./Carte_Tourelle100mm/img/) | Schéma (PDF, SVG, PNG), rendus de la carte, plan d'assemblage, câblage |
 
 Les fichiers de fabrication et les scripts qui génèrent carte, Gerber et dossier
-sont dans [materiel/carte-servo-i2c](../materiel/carte-servo-i2c/).
+sont dans [materiel/Carte_Tourelle100mm](../materiel/Carte_Tourelle100mm/).
+
+## Carte_Propulsion
+
+| Document | Contenu |
+| --- | --- |
+| [Dossier technique (PDF)](./Carte_Propulsion/Carte_Propulsion_Documentation.pdf) | Deux moteurs (4 demi-ponts BTN8982TA) et servo de gouvernail, protocole Cassard (I2C 2) |
+| [Présentation](./Carte_Propulsion/README.txt) | Brochages, commande du PCB, vérifications effectuées |
+| [Historique de conception](./Carte_Propulsion/RECAP_CONVERSATION.md) | Choix techniques et composants |
+| [Images](./Carte_Propulsion/img/) | Schéma (PDF, SVG, PNG), rendus de la carte, plan d'assemblage |
+
+Fabrication et scripts : [materiel/Carte_Propulsion](../materiel/Carte_Propulsion/).
 
 ## Navire
 

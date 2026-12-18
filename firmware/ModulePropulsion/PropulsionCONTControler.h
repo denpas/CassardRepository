@@ -9,6 +9,7 @@
 const int MinimumMotorPositionValue = 64;
 const int MotorPositionAmplitude = 254 - MinimumMotorPositionValue;
 const int DirectionAmplitude = 90;
+const int PivotPowerThreshold = 20;	// % : sous ce seuil, l'ecart de virage est adouci (pivotement lent)
 
 struct PropulsionCONTParams
 {
@@ -152,7 +153,24 @@ void PropulsionCONTControler::ProportionalModule(	int enginePower,
 	// Formule de SimulationModuleProportionnel.xlsx : puissance +/- angle x (proportion x 2 / puissance).
 	// L'ecart grandit quand la vitesse baisse (virage plus serre a faible allure) et change de
 	// signe avec la puissance, ce qui gere la marche arriere.
-	int turningAdjustment = turningAngle * proportionalMode * 2 / enginePower;
+
+	// En dessous de PivotPowerThreshold, l'ecart ne suit plus la formule (qui diverge quand la puissance
+	// tend vers 0 : a 1 % avec proportion 5, les deux moteurs partaient a +/-100 %). Il decroit
+	// lineairement jusqu'a 0 : on ne cherche plus a avancer mais a pivoter doucement, comme avec un
+	// propulseur d'etrave. Les deux valeurs se raccordent au seuil (ecart maximal) ; l'inversion du
+	// moteur interieur reste bornee a environ 25 % au pire (angle 90, proportion 5).
+	// Calcul en entiers : angle x proportion x 2 <= 900 et x puissance (< seuil) reste sous 32767 (int 16 bits).
+	int turningAdjustment = turningAngle * proportionalMode * 2;
+	int absPower = abs(enginePower);
+	if (absPower >= PivotPowerThreshold)
+	{
+		turningAdjustment = turningAdjustment / absPower;
+	}
+	else
+	{
+		turningAdjustment = turningAdjustment * absPower / (PivotPowerThreshold * PivotPowerThreshold);
+	}
+	if (enginePower < 0) turningAdjustment = -turningAdjustment;
 	*leftEnginePower = constrain(enginePower + turningAdjustment, -100, 100);
 	*rightEnginePower = constrain(enginePower - turningAdjustment, -100, 100);
 }

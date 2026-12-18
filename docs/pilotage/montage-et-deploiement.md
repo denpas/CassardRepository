@@ -14,6 +14,9 @@ drivers de puissance reels avant de brancher les actionneurs.
 | Moteur droit direction / PWM | 12 / 5 |
 | Servo de direction | 14 |
 
+La carte [Carte_Propulsion](../Carte_Propulsion/README.txt) câble ces broches vers deux ponts en H
+(BTN8982TA) et le servo : le firmware `ModulePropulsion` s'y utilise sans modification.
+
 ### Tourelle
 
 | Signal | Broche |

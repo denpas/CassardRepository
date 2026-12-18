@@ -1,0 +1,17 @@
+M48
+; Carte_Propulsion rev 1.0 - NPTH
+; FORMAT={-:-/ absolute / metric / decimal}
+; #@! TF.FileFunction,NonPlated,1,2,NPTH
+FMAT,2
+METRIC
+T1C3.200
+%
+G90
+G05
+T1
+X3.500Y76.500
+X78.500Y76.500
+X78.500Y12.000
+X22.000Y3.400
+T0
+M30

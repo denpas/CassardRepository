@@ -336,5 +336,6 @@ firmware/ModuleCentral/CassardSecret.h
 firmware/ModuleCentral/CassardWifi.h
 # Pages web embarquées, générées par outils/generer-pages-web.py
 firmware/ModuleCentral/PagesWeb.h
-# Image intermédiaire générée par materiel/carte-servo-i2c/sources/docs.py
-docs/carte-servo-i2c/img/schematic_rot.png
+# Image intermédiaire générée par materiel/Carte_Tourelle100mm/sources/docs.py
+docs/Carte_Tourelle100mm/img/schematic_rot.png
+docs/Carte_Propulsion/img/schematic_rot.png

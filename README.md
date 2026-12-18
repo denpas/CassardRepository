@@ -14,9 +14,10 @@ firmware/                  Sketches Arduino
   ModuleCentral/           UNO R4 WiFi : Wi-Fi, pages web, WebSocket signé, maître I2C
   ModulePropulsion/        Nano, I2C 2 : deux moteurs et servo de barre
   ModuleTourelle/          Nano, I2C 1 : servos d'azimut et d'élévation
-  carte-servo-i2c/         Carte SERVO-I2C NANO : firmware de la carte, maître R4 de démonstration, test
+  Carte_Tourelle100mm/      Carte Tourelle 100 mm (Nano, 2 servos) : firmware de la carte, maître R4 de démonstration, test
   libraries/CassardControl/  Bibliothèque partagée (protocole, servos, moteurs, LED)
-materiel/carte-servo-i2c/  Fabrication de la carte (Gerber, nomenclatures) et scripts de génération
+materiel/Carte_Tourelle100mm/  Fabrication de la carte (Gerber, nomenclatures) et scripts de génération
+materiel/Carte_Propulsion/  Carte propulsion (Nano, 2 moteurs, servo de barre) : fabrication et scripts
 outils/                    Simulateur, génération de la clé et des pages, tests d'authentification
 ```
 
@@ -97,5 +98,5 @@ Vérifier les implémentations de l'authentification (C++, JavaScript, Python) :
 - Les sorties fumée et son de la tourelle sont réservées mais non implémentées.
 - Les limites logicielles de servo (0–180° en azimut, 0–80° en élévation)
   doivent être confirmées sur le mécanisme physique avant utilisation.
-- Le firmware de la carte SERVO-I2C NANO utilise son propre protocole d'exemple
+- Le firmware de la Carte_Tourelle100mm utilise son propre protocole d'exemple
   (adresse 0x40), distinct de celui des modules de pilotage.

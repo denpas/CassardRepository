@@ -1,0 +1,26 @@
+Repères;Qté;Valeur;Empreinte;Montage;Référence fabricant;LCSC;Description
+C1,C2;2;470uF 25V;CP_Radial_D10.0mm_P5.00mm;Traversant;JIERR ERA25V470M10X13;C49256798;Réservoir 12 V, électrolytique 10x13 mm
+C7,C8;2;220uF 25V;CP_Radial_D8.0mm_P3.50mm;Traversant;SamYoung NXB25V220M8*11.5;C346947;Entrée du régulateur, électrolytique 8x11,5 mm
+C10;1;10uF 25V X5R;C_0805_2012Metric;CMS;Samsung CL21A106KAYNNNE;C15850;Découplage +5V
+C11,C12;2;1nF 50V X7R;C_0603_1608Metric;CMS;YAGEO CC0603KRX7R9BB102;C100040;Filtre de mesure IS moteur gauche
+C3,C4,C5,C6,C9,C13,C14,C15;8;100nF 50V X7R;C_0603_1608Metric;CMS;MLCC 0603 X7R (référence JLCPCB basic);C14663;Découplage VS
+D2;1;SS54;D_SMC;CMS;Zhengxin SS54;C19272197;Diode de roue libre Schottky 40 V / 5 A
+D3,D5;2;LED verte;LED_0603_1608Metric;CMS;Everlight 19-217/GHC-YR1S2/3T;C72043;Témoin 5 V servo (PWR)
+D4;1;LED rouge;LED_0603_1608Metric;CMS;Hubei KENTO KT-0603R;C2286;Témoin erreur (ERR)
+J1;1;Batterie 12 V;TerminalBlock_P5.08_1x02;Traversant;Cixi Kefa KF128-5.08-2P-AA;C474952;Bornier à vis 2 points, pas 5,08 mm (+ en haut)
+J2;1;Moteur gauche;TerminalBlock_P5.08_1x02;Traversant;Cixi Kefa KF128-5.08-2P-AA;C474952;Bornier à vis 2 points, pas 5,08 mm
+J3;1;Moteur droit;TerminalBlock_P5.08_1x02;Traversant;Cixi Kefa KF128-5.08-2P-AA;C474952;Bornier à vis 2 points, pas 5,08 mm
+J4;1;Servo gouvernail;PinHeader_1x03_P2.54mm_Vertical;Traversant;DEALON DZ254R-11-03-63 (ou générique);C2935909;Barrette mâle 1x3, ordre S / + / -
+J5;1;I2C (GND/+5V/SDA/SCL);JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical;Traversant;JST B4B-XH-A(LF)(SN);C144395;Connecteur JST XH 4 points (même brochage que la carte tourelle)
+JP2;1;SJ ouvert;SolderJumper-2_P1.3mm_Open;Aucun (pont à souder);;;Pont à souder : active les tirages I2C 4k7
+L1;1;33uH 3A;L_Bourns_SRR1260;CMS;SXN SMDRI127-330MT;C9400;Inductance de puissance blindée 12 x 12 mm
+Q1;1;AOD4185;TO-252-2;CMS;Alpha & Omega AOD4185;C400894;P-MOSFET -40 V -40 A, protection contre l'inversion de polarité
+R1,R2,R3,R4,R5,R7,R9,R15,R16,R17,R18;11;10k;R_0603_1608Metric;CMS;UNI-ROYAL 0603WAF;C25804;Rappel grille Q1
+R10,R11;2;4k7;R_0603_1608Metric;CMS;UNI-ROYAL 0603WAF;C23162;Tirage SDA (via JP2)
+R6,R8,R12,R13,R14;5;1k;R_0603_1608Metric;CMS;UNI-ROYAL 0603WAF;C21190;Limitation LED alimentation
+R19;1;220R;R_0603_1608Metric;CMS;UNI-ROYAL 0603WAF;C22962;Protection sortie servo
+U1;1;Arduino Nano v3 (ATmega328P);2x PinSocket_1x15_P2.54mm;Traversant;Arduino A000005 (ou compatible);;Module Arduino Nano, monté sur 2 barrettes femelles 1x15
+U1-SOCK;2;Barrette femelle 1x15 2,54 mm (x2);PinSocket_1x15_P2.54mm_Vertical;Traversant;Kinghelm KH-2.54FH-1X15P-H8.5;C2932676;Support du Nano (hauteur 8,5 mm)
+U2,U3,U4,U5;4;BTN8982TA;TO-263-7_TabPin4;CMS;Infineon BTN8982TA;C74175;Demi-pont 40 V / 50 A, ~10 mOhm (NovalithIC)
+U6;1;74HC86D;SOIC-14_3.9x8.7mm_P1.27mm;CMS;Nexperia 74HC86D,653;C5955;4 portes OU exclusif (2 utilisées)
+U7;1;LM2596S-5.0;TO-263-5_TabPin3;CMS;Texas Instruments LM2596S-5.0/NOPB;C116713;Régulateur à découpage 5 V / 3 A (150 kHz)
