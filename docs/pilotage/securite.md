@@ -28,18 +28,26 @@ se fait donc **sur l'Arduino, trame par trame**.
 4. **Vérification du mot de passe** : la première trame signée est `PING`;
    l'Arduino répond `AUTH,OK` (liaison ouverte) ou `AUTH,ERR` (« Mot de passe
    refusé » dans l'interface).
-5. **Un seul poste à la fois** : la session est liée au client WebSocket qui
-   l'a ouverte ; les trames d'un autre client sont refusées. Chaque `AUTH`
-   invalide la session précédente : l'Arduino envoie l'arrêt moteur et le
-   recentrage du gouvernail avant d'ouvrir la nouvelle, et l'ancien poste reçoit
-   `AUTH,REPRISE` (« Session reprise par un autre poste »). L'application ne
-   se reconnecte alors pas d'elle-même : un bandeau propose « Reprendre la
-   main », pour éviter que deux téléphones se volent la session en boucle.
-6. **Arrêt sur perte de liaison** : l'Arduino envoie un ping WebSocket chaque
-   seconde. Si le poste de pilotage ferme la liaison ou ne répond plus (navire
-   hors de portée, iPhone en veille), la session est close en 3 s environ, avec
-   arrêt moteur et barre au centre. L'application se reconnecte seule dès que
-   la liaison revient (nouvelle session, pupitres au neutre).
+5. **Plusieurs postes en même temps** : chaque client WebSocket a sa propre
+   session (nonce et séquence), ouverte par son `AUTH` sans effet sur les
+   autres. Les commandes de tous les postes validés (`PING` accepté) sont
+   exécutées dans l'ordre d'arrivée : la dernière l'emporte. Deux personnes qui
+   commandent en même temps peuvent donc se contredire ; à elles de s'accorder.
+6. **Arrêt sur perte de liaison du pilote** : le « pilote » est le poste dont la
+   dernière commande a été acceptée. L'Arduino envoie un ping WebSocket chaque
+   seconde ; si le pilote ferme la liaison ou ne répond plus (navire hors de
+   portée, iPhone en veille), la session est close en 3 s environ, avec arrêt
+   moteur et barre au centre. La perte d'un poste qui ne commandait pas ne
+   touche pas au navire. L'application se reconnecte seule dès que la liaison
+   revient (nouvelle session, pupitres au neutre).
+7. **Changement du mot de passe** : depuis le tableau de bord (« Modifier le mot
+   de passe »), après avoir saisi le mot de passe actuel, le navigateur calcule
+   la nouvelle clé (même PBKDF2) et l'envoie dans une trame signée avec la clé
+   actuelle : `SETKEY,<64 hexadécimaux>`. L'Arduino l'enregistre en EEPROM
+   (avec un contrôle et un repère de la clé compilée) et répond `KEY,OK`. Les
+   autres postes, signés avec l'ancienne clé, reçoivent `AUTH,CLE` et reviennent
+   à la page de connexion ; le navire est mis en sécurité. Le mot de passe ne
+   circule toujours pas sur le réseau, seule la clé dérivée.
 
 Le code est dans `firmware/ModuleCentral/CassardAuth.h` (Arduino) et
 `web/_cassard-link.js` (navigateur).
@@ -69,7 +77,13 @@ Le code est dans `firmware/ModuleCentral/CassardAuth.h` (Arduino) et
    le bon, hélice hors de l'eau ; enfin couper le Wi-Fi de l'iPhone moteur en
    marche : il doit s'arrêter en quelques secondes.
 
-Pour changer le mot de passe : relancer le script, recompiler, téléverser.
+Pour changer le mot de passe : le plus simple est le lien « Modifier le mot de
+passe » du tableau de bord (voir plus haut). Il est aussi possible de relancer
+le script, recompiler et téléverser : la clé compilée change, ce qui remet le
+mot de passe d'origine et annule tout changement fait depuis l'interface
+(l'enregistrement EEPROM n'est valable que pour la clé compilée qui l'a écrit).
+Mot de passe oublié : relancer le script avec un nouveau mot de passe et
+téléverser.
 
 ## Vérifier les implémentations
 
@@ -90,9 +104,10 @@ et les trames non signées sont refusés.
 - **Attaque hors ligne** : quelqu'un qui capte une trame signée peut tester des
   mots de passe hors ligne. PBKDF2 ralentit chaque essai, mais seul un mot de
   passe long protège réellement.
-- **Déni de service** : un intrus présent sur le Wi-Fi peut envoyer `AUTH` et
-  interrompre la session en cours. Le navire s'arrête alors (comportement sûr),
-  mais il ne peut pas être piloté par l'intrus.
+- **Poste connecté = poste autorisé** : tout appareil qui connaît le mot de
+  passe peut piloter, et aussi le changer. Un intrus qui n'a pas le mot de
+  passe ne peut ni commander, ni changer la clé, ni interrompre une session :
+  `AUTH` n'invalide plus les autres postes.
 - **Aléa du nonce** : l'Arduino n'a pas de générateur matériel ; le nonce mélange
   bruit analogique et gigue d'horloge. Cela suffit à empêcher le rejeu entre
   sessions, pas à résister à une analyse matérielle.

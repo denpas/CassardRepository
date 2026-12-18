@@ -364,9 +364,12 @@ var handlers = {
 	master: function(e)
 	{
 		link.clients = e.clients.length;
-		link.ready = e.ready;
+		link.ready = e.ready.length > 0;
 		document.getElementById("m-clients").textContent = e.clients.length ? e.clients.map(function(c) { return "poste " + c; }).join(", ") : "aucun";
-		document.getElementById("m-session").textContent = e.session ? "poste " + e.session + " · dernière séquence " + e.seq : "aucune";
+		document.getElementById("m-session").textContent = e.ready.length
+			? e.ready.length + " poste" + (e.ready.length > 1 ? "s" : "") + " validé" + (e.ready.length > 1 ? "s" : "") +
+				(e.session ? " · pilote : poste " + e.session + " (séquence " + e.seq + ")" : " · aucun pilote")
+			: "aucune";
 	},
 	ws: function(e)
 	{

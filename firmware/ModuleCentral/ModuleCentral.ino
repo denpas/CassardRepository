@@ -13,6 +13,7 @@
 #include <WiFiS3.h>
 #include <WebSocketsServer.h>
 #include <Arduino_LED_Matrix.h>
+#include <EEPROM.h>
 #include <CassardControl/Protocol.h>
 #include "CassardAuth.h"
 
@@ -41,8 +42,9 @@ const uint16_t HttpPort = 80;
 const uint16_t WebSocketPort = 81;
 const uint8_t NoClient = 0xFF;
 const byte MaxCommandLength = 5;
-const byte MaxFrameLength = 64;
-const byte MaxPayloadLength = 24;
+// Le plus long message est SETKEY,<64 hex> (71 caracteres) ; la trame signee ajoute |sequence|mac.
+const byte MaxFrameLength = 120;
+const byte MaxPayloadLength = 80;
 
 WiFiServer httpServer(HttpPort);
 // Adaptations de la bibliothèque WebSockets à l'UNO R4 (WiFiS3) :
@@ -76,11 +78,26 @@ class CassardWebSocketServer : public WebSocketsServer
 CassardWebSocketServer webSocket(WebSocketPort, "", "cassard");
 ArduinoLEDMatrix matrix;
 
-// Session de pilotage : un seul poste à la fois, lié à son client WebSocket.
-uint8_t sessionClient = NoClient;
-char sessionNonce[CassardNonceLength * 2 + 1];
-uint32_t lastSequence = 0;
+// Sessions de pilotage : plusieurs postes peuvent être connectés en même temps ; chacun a sa
+// propre session (nonce et séquence), liée à son client WebSocket. Les commandes de tous les
+// postes validés sont exécutées dans l'ordre d'arrivée (la dernière l'emporte).
+// pilotClient est le poste qui a émis la dernière commande acceptée : si sa liaison tombe,
+// le navire est mis en sécurité (arrêt moteur, barre au centre). La perte d'un poste qui
+// ne commandait pas ne touche pas au navire.
+struct ClientSession
+{
+  bool hasNonce;                           // AUTH reçu : un nonce a été remis
+  bool ready;                              // mot de passe validé (PING signé accepté)
+  char nonce[CassardNonceLength * 2 + 1];
+  uint32_t lastSequence;
+};
+ClientSession sessions[WEBSOCKETS_SERVER_CLIENT_MAX];
+uint8_t pilotClient = NoClient;
 uint8_t entropyPool[32];
+
+// Clé de pilotage : la clé compilée (CassardSecret.h) tant que le mot de passe n'a pas été
+// changé depuis l'interface ; sinon la clé enregistrée en mémoire EEPROM. Elle est lue en RAM.
+uint8_t pilotKey[CassardKeyLength];
 
 // Matrice de LED (8 lignes x 12 colonnes). Elle n'est redessinée que si son
 // contenu change, au plus toutes les 20 ms (un rendu coûte environ 70 us) :
@@ -104,7 +121,6 @@ const byte MaxWifiDevices = 4;
 const uint32_t WifiDeviceTimeoutMs = 10000;
 uint8_t matrixPixels[8][12];
 bool matrixDirty = true;
-bool sessionReady = false;      // mot de passe validé (PING signé accepté)
 byte receivedStep = 0;
 bool receivedSeen = false;
 uint32_t lastFrameMs = 0;
@@ -222,7 +238,7 @@ void sendSafeStop()
 
 // Mélange le bruit des entrées analogiques libres (A4/A5 servent à l'I2C)
 // et la gigue de micros() dans un réservoir haché.
-void newSessionNonce()
+void newSessionNonce(ClientSession& session)
 {
   CassardSha256 sha;
   cassardSha256Begin(sha);
@@ -237,8 +253,10 @@ void newSessionNonce()
   uint32_t now = micros();
   cassardSha256Update(sha, (const uint8_t*)&now, sizeof(now));
   cassardSha256End(sha, entropyPool);
-  cassardToHex(entropyPool, CassardNonceLength, sessionNonce);
-  lastSequence = 0;
+  cassardToHex(entropyPool, CassardNonceLength, session.nonce);
+  session.lastSequence = 0;
+  session.hasNonce = true;
+  session.ready = false;
 }
 
 void reply(uint8_t client, const char* message)
@@ -363,12 +381,106 @@ void updateMatrix()
 void endSession()
 {
   sendSafeStop();
-  sessionClient = NoClient;
-  sessionReady = false;
+  pilotClient = NoClient;
+}
+
+// ---- Mot de passe modifiable depuis l'interface ----
+// L'interface calcule la nouvelle clé (PBKDF2, comme à la connexion) et l'envoie dans une trame
+// signée avec la clé actuelle : "SETKEY,<64 hexadécimaux>". Elle est enregistrée en EEPROM :
+//   "CKY1" | repère de la clé compilée (4 octets) | clé (32 octets) | contrôle (4 octets).
+// Le repère lie l'enregistrement à la clé compilée : régénérer CassardSecret.h et téléverser
+// remet le mot de passe d'origine (un ancien enregistrement n'est plus pris en compte).
+const int KeyRecordAddress = 0;
+const byte KeyRecordLength = 4 + 4 + CassardKeyLength + 4;
+
+void compiledKey(uint8_t* key)
+{
+  for (byte i = 0; i < CassardKeyLength; i++)
+    key[i] = CASSARD_PGM_BYTE(&CassardPilotKey[i]);
+}
+
+void keyRecordDigest(const uint8_t* data, byte length, uint8_t* first4)
+{
+  CassardSha256 sha;
+  uint8_t digest[32];
+  cassardSha256Begin(sha);
+  cassardSha256Update(sha, data, length);
+  cassardSha256End(sha, digest);
+  memcpy(first4, digest, 4);
+}
+
+void buildKeyRecord(const uint8_t* key, uint8_t* record)
+{
+  uint8_t defaultKey[CassardKeyLength];
+  compiledKey(defaultKey);
+  memcpy(record, "CKY1", 4);
+  keyRecordDigest(defaultKey, CassardKeyLength, record + 4);
+  memcpy(record + 8, key, CassardKeyLength);
+  keyRecordDigest(record, 8 + CassardKeyLength, record + 8 + CassardKeyLength);
+}
+
+void loadPilotKey()
+{
+  compiledKey(pilotKey);
+  uint8_t stored[KeyRecordLength];
+  for (byte i = 0; i < KeyRecordLength; i++)
+    stored[i] = EEPROM.read(KeyRecordAddress + i);
+  uint8_t expected[KeyRecordLength];
+  buildKeyRecord(stored + 8, expected);
+  if (memcmp(stored, expected, KeyRecordLength) == 0)
+  {
+    memcpy(pilotKey, stored + 8, CassardKeyLength);
+    Serial.println(F("Mot de passe de pilotage : valeur modifiee depuis l'interface"));
+  }
+}
+
+void storePilotKey(const uint8_t* key)
+{
+  uint8_t record[KeyRecordLength];
+  buildKeyRecord(key, record);
+  for (byte i = 0; i < KeyRecordLength; i++)
+    EEPROM.update(KeyRecordAddress + i, record[i]);
+  memcpy(pilotKey, key, CassardKeyLength);
+}
+
+bool parseHexKey(const char* hex, uint8_t* key)
+{
+  for (byte i = 0; i < CassardKeyLength * 2; i++)
+  {
+    char c = hex[i];
+    byte nibble;
+    if (c >= '0' && c <= '9') nibble = c - '0';
+    else if (c >= 'a' && c <= 'f') nibble = c - 'a' + 10;
+    else return false;
+    if (i % 2 == 0) key[i / 2] = nibble << 4;
+    else key[i / 2] |= nibble;
+  }
+  return hex[CassardKeyLength * 2] == 0;
+}
+
+// Nouvelle clé acceptée : les autres postes (signés avec l'ancienne clé) sont invalidés et
+// renvoyés à l'écran de connexion ; le navire est mis en sécurité.
+void changePilotKey(uint8_t client, const uint8_t* key)
+{
+  storePilotKey(key);
+  endSession();
+  for (uint8_t other = 0; other < WEBSOCKETS_SERVER_CLIENT_MAX; other++)
+  {
+    if (other == client)
+      continue;
+    if (sessions[other].ready || sessions[other].hasNonce)
+      reply(other, "AUTH,CLE");
+    sessions[other].ready = false;
+    sessions[other].hasNonce = false;
+  }
+  Serial.println(F("Mot de passe de pilotage modifie"));
 }
 
 void handleFrame(uint8_t client, const uint8_t* data, size_t length)
 {
+  if (client >= WEBSOCKETS_SERVER_CLIENT_MAX)
+    return;
+  ClientSession& session = sessions[client];
   while (length > 0 && (data[length - 1] == '\r' || data[length - 1] == '\n' || data[length - 1] == ' '))
     length--;
   if (length == 0)
@@ -383,28 +495,20 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
   memcpy(frame, data, length);
   frame[length] = 0;
 
-  // Nouvelle session : l'ancienne devient invalide, on met le navire en sécurité.
+  // Ouverture de session de ce poste : nouveau nonce, sans effet sur les autres postes.
   if (strcmp(frame, "AUTH") == 0)
   {
-    if (sessionClient != NoClient)
-    {
-      sendSafeStop();
-      if (sessionClient != client)
-        reply(sessionClient, "AUTH,REPRISE");
-    }
-    newSessionNonce();
-    sessionClient = client;
-    sessionReady = false;
-    char message[6 + sizeof(sessionNonce)];
+    newSessionNonce(session);
+    char message[6 + sizeof(session.nonce)];
     strcpy(message, "NONCE,");
-    strcat(message, sessionNonce);
+    strcat(message, session.nonce);
     reply(client, message);
     return;
   }
 
   char payload[MaxPayloadLength];
-  if (client != sessionClient ||
-      !cassardVerifyFrame(CassardPilotKey, sessionNonce, lastSequence, frame, payload, sizeof(payload)))
+  if (!session.hasNonce ||
+      !cassardVerifyFrame(pilotKey, session.nonce, session.lastSequence, frame, payload, sizeof(payload)))
   {
     noteError();
     reply(client, "AUTH,ERR");
@@ -413,9 +517,34 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
 
   if (strcmp(payload, "PING") == 0)
   {
-    sessionReady = true;
+    session.ready = true;
     noteFrame();
     reply(client, "AUTH,OK");
+    return;
+  }
+
+  // Un PING valide (mot de passe vérifié) est nécessaire avant toute autre commande.
+  if (!session.ready)
+  {
+    noteError();
+    reply(client, "AUTH,ERR");
+    return;
+  }
+
+  if (strncmp(payload, "SETKEY,", 7) == 0)
+  {
+    uint8_t newKey[CassardKeyLength];
+    if (parseHexKey(payload + 7, newKey))
+    {
+      changePilotKey(client, newKey);
+      noteFrame();
+      reply(client, "KEY,OK");
+    }
+    else
+    {
+      noteError();
+      reply(client, "KEY,ERR");
+    }
     return;
   }
 
@@ -423,6 +552,7 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
   byte fieldCount;
   if (parseCommand(payload, command, fieldCount))
   {
+    pilotClient = client;
     forwardCommand(command, fieldCount);
     noteFrame();
   }
@@ -442,6 +572,8 @@ void onWebSocketEvent(uint8_t client, WStype_t type, uint8_t* data, size_t lengt
         break;
       webSocketClientConnected[client] = true;
       webSocketClientIp[client] = webSocket.clientAddress(client);
+      sessions[client].hasNonce = false;
+      sessions[client].ready = false;
       matrixDirty = true;
       Serial.print(F("Application : client "));
       Serial.print(client);
@@ -454,13 +586,15 @@ void onWebSocketEvent(uint8_t client, WStype_t type, uint8_t* data, size_t lengt
         break;
       webSocketClientConnected[client] = false;
       webSocketClientIp[client] = 0;
+      sessions[client].hasNonce = false;
+      sessions[client].ready = false;
       matrixDirty = true;
       Serial.print(F("Application : client "));
       Serial.print(client);
       Serial.println(F(" deconnecte"));
-      // Liaison du pilote perdue (fermeture, ou plus de réponse au ping :
-      // navire hors de portée) : arrêt moteur et barre au centre.
-      if (client == sessionClient)
+      // Liaison du pilote (dernier poste à avoir commandé) perdue (fermeture, ou plus de
+      // réponse au ping : navire hors de portée) : arrêt moteur et barre au centre.
+      if (client == pilotClient)
       {
         Serial.println(F("Liaison du pilote perdue : arret de securite"));
         endSession();
@@ -570,7 +704,7 @@ void setup()
   matrix.begin();
   updateMatrix();
   Wire.begin();
-  newSessionNonce();
+  loadPilotKey();
   startWifi();
   httpServer.begin();
   webSocket.begin();

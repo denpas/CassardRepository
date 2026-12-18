@@ -40,10 +40,15 @@ liaison** avec le module central et la garde pendant toute la session :
 - si la liaison tombe, la coquille se reconnecte toute seule toutes les 2 s
   (témoin « Reconnexion… ») ; le central ayant mis le navire en sécurité, les
   pupitres reviennent au neutre ;
-- si un autre poste prend la main, la coquille ne se reconnecte pas seule (pas
-  de vol de session en boucle entre deux téléphones) : un bandeau propose
-  « Reprendre la main » ;
+- plusieurs postes (téléphones, tablettes) peuvent être connectés en même
+  temps, chacun avec sa propre session : en ouvrir un nouveau ne coupe pas les
+  autres. Leurs commandes sont toutes exécutées, la dernière reçue l'emporte ;
 - un mot de passe refusé par le bateau ramène à la page de connexion ;
+- le lien « Modifier le mot de passe », en bas du tableau de bord, ouvre une
+  fenêtre (mot de passe actuel, nouveau mot de passe d'au moins 12 caractères,
+  confirmation). Le changement est enregistré dans la mémoire du module
+  central ; les autres postes connectés sont renvoyés à la page de connexion
+  (« Le mot de passe a été modifié ») et le navire est mis en sécurité ;
 - « Déconnecter » (tableau de bord) coupe la liaison et efface la clé.
 
 Un écran ouvert seul (par son adresse) passe par la coquille.

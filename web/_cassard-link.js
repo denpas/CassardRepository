@@ -164,6 +164,11 @@ var CassardLink = (function()
 		sessionStorage.setItem(KEY_STORAGE, toHex(pbkdf2(utf8(password), utf8(SALT), ITERATIONS)));
 	}
 
+	function storeKey(bytes)
+	{
+		sessionStorage.setItem(KEY_STORAGE, toHex(bytes));
+	}
+
 	function forget()
 	{
 		try
@@ -189,6 +194,7 @@ var CassardLink = (function()
 		reconnexion: "Reconnexion…",
 		refuse: "Mot de passe refusé",
 		reprise: "Session reprise par un autre poste",
+		cle: "Mot de passe modifié par un autre poste",
 		ferme: "Non connecté"
 	};
 
@@ -237,6 +243,7 @@ var CassardLink = (function()
 		var sequence = 0;
 		var stopped = false;
 		var everOpened = false;
+		var keyChange = null;
 
 		function setStatus(status)
 		{
@@ -301,6 +308,27 @@ var CassardLink = (function()
 						stop("reprise");
 						return;
 					}
+					else if(line === "AUTH,CLE")
+					{
+						// Un autre poste a changé le mot de passe : notre clé n'est plus valable.
+						stop("cle");
+						return;
+					}
+					else if(line === "KEY,OK" || line === "KEY,ERR")
+					{
+						if(keyChange)
+						{
+							var change = keyChange;
+							keyChange = null;
+							clearTimeout(change.timer);
+							if(line === "KEY,OK")
+							{
+								key = change.key;
+								storeKey(key);
+							}
+							change.done(line === "KEY,OK" ? null : "refuse");
+						}
+					}
 					else if(line === "AUTH,ERR")
 					{
 						if(boat.readyState !== 1)
@@ -351,6 +379,31 @@ var CassardLink = (function()
 		boat.close = function()
 		{
 			stop("ferme");
+		};
+		// Changement du mot de passe : la nouvelle clé (PBKDF2, comme à la connexion) est envoyée
+		// dans une trame signée avec la clé actuelle. done(null) en cas de succès, sinon la raison :
+		// "hors-ligne", "actuel" (mot de passe actuel erroné), "refuse" ou "delai".
+		// Le calcul de la clé prend un instant : l'appelant doit avoir laissé l'écran se redessiner.
+		boat.changePassword = function(currentPassword, newPassword, done)
+		{
+			if(boat.readyState !== 1 || keyChange)
+			{
+				done("hors-ligne");
+				return;
+			}
+			var current = pbkdf2(utf8(currentPassword), utf8(SALT), ITERATIONS);
+			if(toHex(current) !== toHex(key))
+			{
+				done("actuel");
+				return;
+			}
+			var newKey = pbkdf2(utf8(newPassword), utf8(SALT), ITERATIONS);
+			keyChange = {
+				key: newKey,
+				done: done,
+				timer: setTimeout(function() { keyChange = null; done("delai"); }, 5000)
+			};
+			sendSigned("SETKEY," + toHex(newKey));
 		};
 		boat.reconnect = function()
 		{
@@ -411,6 +464,18 @@ var CassardLink = (function()
 		return { readyState: 0, send: function() {}, close: function() {} };
 	}
 
+	// Changer le mot de passe depuis un écran : passe par la connexion de la coquille.
+	function changePassword(currentPassword, newPassword, done)
+	{
+		var host = shell();
+		if(!host)
+		{
+			done("hors-ligne");
+			return;
+		}
+		host.changePassword(currentPassword, newPassword, done);
+	}
+
 	// Déconnecter : coupe la connexion, oublie la clé et revient à la page de connexion.
 	function lock()
 	{
@@ -457,6 +522,7 @@ var CassardLink = (function()
 		open: open,
 		connect: connect,
 		lock: lock,
+		changePassword: changePassword,
 		storePassword: storePassword,
 		forget: forget,
 		requireKey: requireKey,

@@ -112,6 +112,10 @@
 			{
 				window.CassardShell = {
 					attach: function(screenDocument) { return boat.attach(screenDocument); },
+					changePassword: function(currentPassword, newPassword, done)
+					{
+						boat.changePassword(currentPassword, newPassword, done);
+					},
 					show: function(file) { location.hash = file; },
 					lock: function()
 					{
@@ -127,6 +131,11 @@
 						{
 							CassardLink.forget();
 							location.replace("index.html?refuse");
+						}
+						else if(status === "cle")
+						{
+							CassardLink.forget();
+							location.replace("index.html?cle");
 						}
 					}
 				});

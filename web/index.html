@@ -26,6 +26,10 @@
 		{
 			document.getElementById("login-status").textContent = "Mot de passe refusé par le bateau.";
 		}
+		else if(location.search.indexOf("cle") >= 0)
+		{
+			document.getElementById("login-status").textContent = "Le mot de passe a été modifié : reconnectez-vous avec le nouveau.";
+		}
 		document.getElementById("login-form").addEventListener("submit", function(event)
 		{
 			event.preventDefault();

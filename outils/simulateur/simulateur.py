@@ -158,7 +158,12 @@ def i2c_send(frame, reason=""):
 
 
 # ------------------------------------------------- carte maître (R4 WiFi)
-master = {"client": None, "nonce": "", "last": 0, "ready": False}
+# Plusieurs postes peuvent être connectés ensemble : une session (nonce, séquence) par poste.
+# "pilot" est le dernier poste dont une commande a été acceptée ; si sa liaison tombe, le navire
+# est mis en sécurité. Comme le firmware, le mot de passe peut être changé depuis l'interface (SETKEY).
+sessions = {}
+master = {"pilot": None}
+pilot_key = [KEY]
 # Appareils du Wi-Fi, comme le firmware : adresses avec une liaison WebSocket ouverte,
 # ou ayant chargé une page depuis moins de 10 s.
 WIFI_DEVICE_TIMEOUT = 10
@@ -185,7 +190,9 @@ LIMITS = {(1, 4): (5, (180, 80)), (2, 12): (4, (100,)), (2, 13): (4, (100,)), (2
 
 
 def publish_master():
-    emit(t="master", clients=sorted(clients), session=master["client"], seq=master["last"], ready=master["ready"])
+    pilot = sessions.get(master["pilot"])
+    emit(t="master", clients=sorted(clients), ready=sorted(c for c, x in sessions.items() if x["ready"]),
+         session=master["pilot"], seq=pilot["last"] if pilot else 0)
 
 
 def received(valid):
@@ -212,7 +219,7 @@ def safe_stop(reason):
 
 def end_session(reason):
     safe_stop(reason)
-    master.update(client=None, ready=False)
+    master["pilot"] = None
     publish_master()
 
 
@@ -221,36 +228,55 @@ def handle_frame(client, text):
     if not text:
         return
     emit(t="ws", dir="in", client=client, text=text)
-    if len(text) > 64:
+    if len(text) > 120:
         received(False)
         return clients[client].send("AUTH,ERR")
     if text == "AUTH":
-        if master["client"] is not None:
-            safe_stop("nouvelle session")
-            if master["client"] != client and master["client"] in clients:
-                clients[master["client"]].send("AUTH,REPRISE")
-        master.update(client=client, nonce=secrets.token_hex(16), last=0, ready=False)
+        # Ouverture de session de ce poste ; les autres postes ne sont pas touchés.
+        sessions[client] = dict(nonce=secrets.token_hex(16), last=0, ready=False)
         publish_master()
-        return clients[client].send("NONCE," + master["nonce"])
+        return clients[client].send("NONCE," + sessions[client]["nonce"])
+    session = sessions.get(client)
     parts = text.split("|")
-    ok = client == master["client"] and len(parts) == 3 and parts[1].isdigit() and len(parts[1]) <= 10
+    ok = session is not None and len(parts) == 3 and parts[1].isdigit() and len(parts[1]) <= 10
     if ok:
         payload, sequence, mac = parts
-        expected = hmac.new(KEY, f"{master['nonce']}|{sequence}|{payload}".encode(), hashlib.sha256).hexdigest()[:16]
-        ok = hmac.compare_digest(expected, mac) and int(sequence) > master["last"]
+        expected = hmac.new(pilot_key[0], f"{session['nonce']}|{sequence}|{payload}".encode(),
+                            hashlib.sha256).hexdigest()[:16]
+        ok = hmac.compare_digest(expected, mac) and int(sequence) > session["last"] and len(payload) <= 80
     if not ok:
         received(False)
         return clients[client].send("AUTH,ERR")
-    master["last"] = int(sequence)
+    session["last"] = int(sequence)
     if payload == "PING":
-        master["ready"] = True
+        session["ready"] = True
         publish_master()
         received(True)
         return clients[client].send("AUTH,OK")
-    publish_master()
+    if not session["ready"]:   # un PING validé est nécessaire avant toute autre commande
+        received(False)
+        return clients[client].send("AUTH,ERR")
+    if payload.startswith("SETKEY,"):
+        hexkey = payload[7:]
+        if len(hexkey) == 64 and all(c in "0123456789abcdef" for c in hexkey):
+            # Nouvelle clé : les autres postes (signés avec l'ancienne) sont renvoyés à la connexion.
+            pilot_key[0] = bytes.fromhex(hexkey)
+            end_session("mot de passe modifié")
+            for other, state in sessions.items():
+                if other != client:
+                    if (state["ready"] or state["nonce"]) and other in clients:
+                        clients[other].send("AUTH,CLE")
+                    state.update(ready=False, nonce="")
+            serial("Mot de passe de pilotage modifie")
+            received(True)
+            return clients[client].send("KEY,OK")
+        received(False)
+        return clients[client].send("KEY,ERR")
     fields = parse_command(payload)
     if fields:
+        master["pilot"] = client
         i2c_send(fields)
+    publish_master()
     received(bool(fields))   # signée mais invalide : erreur, comme le firmware
 
 
@@ -311,7 +337,8 @@ class WebSocketHandler(socketserver.StreamRequestHandler):
             pass
         with lock:
             clients.pop(self.client_id, None)
-            if master["client"] == self.client_id:
+            sessions.pop(self.client_id, None)
+            if master["pilot"] == self.client_id:
                 serial("Liaison du pilote perdue : arret de securite")
                 end_session("liaison du pilote perdue")
             publish_master()
@@ -382,7 +409,7 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/sim/couper":
             with lock:
-                target = clients.get(master["client"])
+                target = clients.get(master["pilot"]) or (clients[max(clients)] if clients else None)
             if target:
                 target.cut_link()
         self.send_response(204)

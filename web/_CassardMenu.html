@@ -40,7 +40,88 @@
 					<span class="module-link">Accéder à la console&nbsp; →</span>
 				</a>
 			</section>
-			<footer class="page-footer">CASSARD · Interface locale de pilotage</footer>
+			<footer class="page-footer">CASSARD · Interface locale de pilotage ·
+				<a href="#" id="password-link">Modifier le mot de passe</a></footer>
 		</main>
+
+		<div class="modal" id="password-modal" hidden>
+			<form class="auth-card" id="password-form" action="#" autocomplete="off">
+				<h1>Modifier le mot de passe</h1>
+				<p>Le nouveau mot de passe remplace l’ancien sur le bateau (au moins 12 caractères). Les autres postes connectés devront se reconnecter avec le nouveau.</p>
+				<label class="field-label" for="pw-current">Mot de passe actuel</label>
+				<input id="pw-current" type="password" autocomplete="current-password" required>
+				<label class="field-label" for="pw-new">Nouveau mot de passe</label>
+				<input id="pw-new" type="password" autocomplete="new-password" minlength="12" required>
+				<label class="field-label" for="pw-confirm">Confirmer le nouveau mot de passe</label>
+				<input id="pw-confirm" type="password" autocomplete="new-password" minlength="12" required>
+				<button class="app-button" type="submit" id="pw-submit">Enregistrer</button>
+				<button class="app-button secondary" type="button" id="pw-cancel">Annuler</button>
+				<p class="auth-footnote" id="pw-status" role="status"></p>
+			</form>
+		</div>
+		<script>
+			(function()
+			{
+				var modal = document.getElementById("password-modal");
+				var form = document.getElementById("password-form");
+				var status = document.getElementById("pw-status");
+				var submit = document.getElementById("pw-submit");
+				var MESSAGES = {
+					"hors-ligne": "Pas de liaison avec le bateau : réessayez une fois connecté.",
+					"actuel": "Le mot de passe actuel est incorrect.",
+					"refuse": "Le bateau a refusé le changement.",
+					"delai": "Pas de réponse du bateau : le mot de passe n’a peut-être pas été changé."
+				};
+
+				function close()
+				{
+					modal.hidden = true;
+					form.reset();
+					status.textContent = "";
+					submit.disabled = false;
+				}
+
+				document.getElementById("password-link").addEventListener("click", function(event)
+				{
+					event.preventDefault();
+					modal.hidden = false;
+					document.getElementById("pw-current").focus();
+				});
+				document.getElementById("pw-cancel").addEventListener("click", close);
+				form.addEventListener("submit", function(event)
+				{
+					event.preventDefault();
+					var current = document.getElementById("pw-current").value;
+					var next = document.getElementById("pw-new").value;
+					if(next !== document.getElementById("pw-confirm").value)
+					{
+						status.textContent = "Les deux saisies du nouveau mot de passe diffèrent.";
+						return;
+					}
+					if(next === current)
+					{
+						status.textContent = "Le nouveau mot de passe doit être différent de l’actuel.";
+						return;
+					}
+					submit.disabled = true;
+					status.textContent = "Calcul de la clé…";
+					// Laisse l'écran afficher le message avant le calcul (quelques centaines de ms).
+					setTimeout(function()
+					{
+						CassardLink.changePassword(current, next, function(error)
+						{
+							if(error)
+							{
+								status.textContent = MESSAGES[error] || "Échec du changement.";
+								submit.disabled = false;
+								return;
+							}
+							status.textContent = "Mot de passe modifié.";
+							setTimeout(close, 1500);
+						});
+					}, 30);
+				});
+			})();
+		</script>
 	</body>
 </html>
