@@ -40,22 +40,15 @@ se fait donc **sur l'Arduino, trame par trame**.
    moteur et barre au centre. La perte d'un poste qui ne commandait pas ne
    touche pas au navire. L'application se reconnecte seule dès que la liaison
    revient (nouvelle session, pupitres au neutre).
-7. **Changement du mot de passe** : depuis le tableau de bord (« Modifier le mot
-   de passe »), après avoir saisi le mot de passe actuel, le navigateur calcule
-   la nouvelle clé (même PBKDF2) et l'envoie dans une trame signée avec la clé
-   actuelle : `SETKEY,<64 hexadécimaux>`. L'Arduino l'enregistre en EEPROM
-   (avec un contrôle et un repère de la clé compilée) et répond `KEY,OK`. Les
-   autres postes, signés avec l'ancienne clé, reçoivent `AUTH,CLE` et reviennent
-   à la page de connexion ; le navire est mis en sécurité. Le mot de passe ne
-   circule toujours pas sur le réseau, seule la clé dérivée.
 
 Le code est dans `firmware/ModuleCentral/CassardAuth.h` (Arduino) et
 `web/_cassard-link.js` (navigateur).
 
 ## Mise en service
 
-1. **Choisir un mot de passe de pilotage** d'au moins 12 caractères ; une
-   phrase de passe de 4 ou 5 mots est conseillée (voir « Limites »).
+1. **Choisir un mot de passe de pilotage** (par défaut `cassard`). Un mot de
+   passe court se devine vite hors ligne (voir « Limites ») : une phrase de
+   passe de 4 ou 5 mots est conseillée dès que le bateau sort du bassin.
 2. **Générer la clé** depuis la racine du dépôt :
 
    ```sh
@@ -77,13 +70,8 @@ Le code est dans `firmware/ModuleCentral/CassardAuth.h` (Arduino) et
    le bon, hélice hors de l'eau ; enfin couper le Wi-Fi de l'iPhone moteur en
    marche : il doit s'arrêter en quelques secondes.
 
-Pour changer le mot de passe : le plus simple est le lien « Modifier le mot de
-passe » du tableau de bord (voir plus haut). Il est aussi possible de relancer
-le script, recompiler et téléverser : la clé compilée change, ce qui remet le
-mot de passe d'origine et annule tout changement fait depuis l'interface
-(l'enregistrement EEPROM n'est valable que pour la clé compilée qui l'a écrit).
-Mot de passe oublié : relancer le script avec un nouveau mot de passe et
-téléverser.
+Pour changer le mot de passe : relancer le script, recompiler, téléverser. Le
+mot de passe ne se change pas depuis l'interface.
 
 ## Vérifier les implémentations
 
@@ -105,9 +93,9 @@ et les trames non signées sont refusés.
   mots de passe hors ligne. PBKDF2 ralentit chaque essai, mais seul un mot de
   passe long protège réellement.
 - **Poste connecté = poste autorisé** : tout appareil qui connaît le mot de
-  passe peut piloter, et aussi le changer. Un intrus qui n'a pas le mot de
-  passe ne peut ni commander, ni changer la clé, ni interrompre une session :
-  `AUTH` n'invalide plus les autres postes.
+  passe peut piloter. Un intrus qui n'a pas le mot de
+  passe ne peut ni commander, ni interrompre une session : `AUTH` n'invalide
+  plus les autres postes.
 - **Aléa du nonce** : l'Arduino n'a pas de générateur matériel ; le nonce mélange
   bruit analogique et gigue d'horloge. Cela suffit à empêcher le rejeu entre
   sessions, pas à résister à une analyse matérielle.

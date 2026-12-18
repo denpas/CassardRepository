@@ -12,14 +12,14 @@ import sys
 
 SALT = b"CASSARD-D614-pilotage"
 ITERATIONS = 10000
-MIN_LENGTH = 12
+MIN_LENGTH = 7
 OUTPUT = pathlib.Path(__file__).resolve().parent.parent / "firmware" / "ModuleCentral" / "CassardSecret.h"
 
 
 def main():
     password = getpass.getpass("Mot de passe de pilotage : ")
     if len(password) < MIN_LENGTH:
-        sys.exit(f"Refusé : au moins {MIN_LENGTH} caractères (une phrase de passe est conseillée).")
+        sys.exit(f"Refusé : au moins {MIN_LENGTH} caractères (une phrase de passe plus longue est conseillée).")
     if getpass.getpass("Confirmer : ") != password:
         sys.exit("Les deux saisies diffèrent.")
 

@@ -40,7 +40,7 @@ python3 outils/simulateur/simulateur.py
 ```
 
 puis ouvrir http://localhost:8080/simulation.html (mot de passe de démo
-`cassard demo 2026`). Voir [outils/simulateur](./outils/simulateur/README.md).
+`cassard`). Voir [outils/simulateur](./outils/simulateur/README.md).
 
 ## Compiler et téléverser
 

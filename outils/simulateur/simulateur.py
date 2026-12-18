@@ -35,7 +35,7 @@ arguments = argparse.ArgumentParser(description="Simulateur du pilotage Cassard"
 arguments.add_argument("--port", type=int, default=8080, help="port HTTP (défaut 8080 ; 80 sur la carte)")
 arguments.add_argument("--port-websocket", type=int, default=8181,
                        help="port WebSocket (défaut 8181 ; 81 sur la carte, réservé à l'administrateur sur macOS)")
-arguments.add_argument("--mot-de-passe", default="cassard demo 2026", help="mot de passe de pilotage simulé")
+arguments.add_argument("--mot-de-passe", default="cassard", help="mot de passe de pilotage simulé")
 arguments.add_argument("--hote", default="127.0.0.1",
                        help="adresse d'écoute ; 0.0.0.0 pour tester depuis l'iPhone sur le même Wi-Fi")
 options = arguments.parse_args()
@@ -160,10 +160,9 @@ def i2c_send(frame, reason=""):
 # ------------------------------------------------- carte maître (R4 WiFi)
 # Plusieurs postes peuvent être connectés ensemble : une session (nonce, séquence) par poste.
 # "pilot" est le dernier poste dont une commande a été acceptée ; si sa liaison tombe, le navire
-# est mis en sécurité. Comme le firmware, le mot de passe peut être changé depuis l'interface (SETKEY).
+# est mis en sécurité.
 sessions = {}
 master = {"pilot": None}
-pilot_key = [KEY]
 # Appareils du Wi-Fi, comme le firmware : adresses avec une liaison WebSocket ouverte,
 # ou ayant chargé une page depuis moins de 10 s.
 WIFI_DEVICE_TIMEOUT = 10
@@ -228,7 +227,7 @@ def handle_frame(client, text):
     if not text:
         return
     emit(t="ws", dir="in", client=client, text=text)
-    if len(text) > 120:
+    if len(text) > 64:
         received(False)
         return clients[client].send("AUTH,ERR")
     if text == "AUTH":
@@ -241,9 +240,9 @@ def handle_frame(client, text):
     ok = session is not None and len(parts) == 3 and parts[1].isdigit() and len(parts[1]) <= 10
     if ok:
         payload, sequence, mac = parts
-        expected = hmac.new(pilot_key[0], f"{session['nonce']}|{sequence}|{payload}".encode(),
+        expected = hmac.new(KEY, f"{session['nonce']}|{sequence}|{payload}".encode(),
                             hashlib.sha256).hexdigest()[:16]
-        ok = hmac.compare_digest(expected, mac) and int(sequence) > session["last"] and len(payload) <= 80
+        ok = hmac.compare_digest(expected, mac) and int(sequence) > session["last"]
     if not ok:
         received(False)
         return clients[client].send("AUTH,ERR")
@@ -256,22 +255,6 @@ def handle_frame(client, text):
     if not session["ready"]:   # un PING validé est nécessaire avant toute autre commande
         received(False)
         return clients[client].send("AUTH,ERR")
-    if payload.startswith("SETKEY,"):
-        hexkey = payload[7:]
-        if len(hexkey) == 64 and all(c in "0123456789abcdef" for c in hexkey):
-            # Nouvelle clé : les autres postes (signés avec l'ancienne) sont renvoyés à la connexion.
-            pilot_key[0] = bytes.fromhex(hexkey)
-            end_session("mot de passe modifié")
-            for other, state in sessions.items():
-                if other != client:
-                    if (state["ready"] or state["nonce"]) and other in clients:
-                        clients[other].send("AUTH,CLE")
-                    state.update(ready=False, nonce="")
-            serial("Mot de passe de pilotage modifie")
-            received(True)
-            return clients[client].send("KEY,OK")
-        received(False)
-        return clients[client].send("KEY,ERR")
     fields = parse_command(payload)
     if fields:
         master["pilot"] = client

@@ -14,7 +14,7 @@
 		<p>Le mot de passe reste sur cet appareil : il sert à signer chaque commande envoyée au navire.</p>
 		<form id="login-form" action="#" autocomplete="off">
 			<label class="field-label" for="motDePasse">Mot de passe de pilotage</label>
-			<input id="motDePasse" type="password" autocomplete="current-password" minlength="12" required>
+			<input id="motDePasse" type="password" autocomplete="current-password" required>
 			<button class="app-button" type="submit">Accéder au tableau de bord</button>
 			<p class="auth-footnote" id="login-status" role="status"></p>
 		</form>
@@ -25,10 +25,6 @@
 		if(location.search.indexOf("refuse") >= 0)
 		{
 			document.getElementById("login-status").textContent = "Mot de passe refusé par le bateau.";
-		}
-		else if(location.search.indexOf("cle") >= 0)
-		{
-			document.getElementById("login-status").textContent = "Le mot de passe a été modifié : reconnectez-vous avec le nouveau.";
 		}
 		document.getElementById("login-form").addEventListener("submit", function(event)
 		{

@@ -9,13 +9,13 @@ python3 outils/simulateur/simulateur.py
 ```
 
 Puis ouvrir http://localhost:8080/simulation.html (mot de passe de démo
-`cassard demo 2026`). Python 3.9 ou plus récent, sans bibliothèque à installer.
+`cassard`). Python 3.9 ou plus récent, sans bibliothèque à installer.
 
 ## Ce qui est simulé
 
 | Élément | Comportement reproduit | Source |
 | --- | --- | --- |
-| Carte maître UNO R4 WiFi | Poignée de main `AUTH` / `NONCE`, vérification HMAC et séquence, plusieurs postes en même temps (une session par poste), changement du mot de passe (`SETKEY`, `AUTH,CLE`), arrêt de sécurité sur perte de liaison du pilote (~3 s), validation des trames, matrice de LED (clients de l'application, appareils Wi-Fi, trames, erreurs, témoin de vie) calculée comme `updateMatrix()`, messages du moniteur série | `firmware/ModuleCentral/ModuleCentral.ino` |
+| Carte maître UNO R4 WiFi | Poignée de main `AUTH` / `NONCE`, vérification HMAC et séquence, plusieurs postes en même temps (une session par poste), arrêt de sécurité sur perte de liaison du pilote (~3 s), validation des trames, matrice de LED (clients de l'application, appareils Wi-Fi, trames, erreurs, témoin de vie) calculée comme `updateMatrix()`, messages du moniteur série | `firmware/ModuleCentral/ModuleCentral.ino` |
 | Nano propulsion (I2C 2) | Mélange proportionnel (division entière comme en C), PWM `\|puissance\| × 190 / 100`, moteurs en miroir (DIR), servo de barre `90 ± angle`, LED OK / erreur | `firmware/ModulePropulsion/PropulsionCONTControler.h` |
 | Nano tourelle (I2C 1) | `GoToPos` : servos d'azimut (0–180) et d'élévation (0–80) | `firmware/ModuleTourelle/TourelleControler.h` |
 
@@ -31,7 +31,7 @@ déclenche l'arrêt de sécurité au bout de ~3 s, comme son ping WebSocket.
 | --- | --- | --- |
 | `--port` | 8080 | port HTTP (80 sur la carte) |
 | `--port-websocket` | 8181 | port WebSocket (81 sur la carte, réservé à l'administrateur sur macOS) |
-| `--mot-de-passe` | `cassard demo 2026` | mot de passe de pilotage simulé |
+| `--mot-de-passe` | `cassard` | mot de passe de pilotage simulé |
 | `--hote` | `127.0.0.1` | `0.0.0.0` pour tester depuis l'iPhone sur le même Wi-Fi (le simulateur devient alors joignable par tout le réseau local) |
 
 Les pages sont servies telles qu'elles sont dans le dépôt ; seul le port

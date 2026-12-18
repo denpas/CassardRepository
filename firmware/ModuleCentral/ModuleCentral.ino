@@ -13,7 +13,6 @@
 #include <WiFiS3.h>
 #include <WebSocketsServer.h>
 #include <Arduino_LED_Matrix.h>
-#include <EEPROM.h>
 #include <CassardControl/Protocol.h>
 #include "CassardAuth.h"
 
@@ -42,9 +41,8 @@ const uint16_t HttpPort = 80;
 const uint16_t WebSocketPort = 81;
 const uint8_t NoClient = 0xFF;
 const byte MaxCommandLength = 5;
-// Le plus long message est SETKEY,<64 hex> (71 caracteres) ; la trame signee ajoute |sequence|mac.
-const byte MaxFrameLength = 120;
-const byte MaxPayloadLength = 80;
+const byte MaxFrameLength = 64;
+const byte MaxPayloadLength = 24;
 
 WiFiServer httpServer(HttpPort);
 // Adaptations de la bibliothèque WebSockets à l'UNO R4 (WiFiS3) :
@@ -95,9 +93,6 @@ ClientSession sessions[WEBSOCKETS_SERVER_CLIENT_MAX];
 uint8_t pilotClient = NoClient;
 uint8_t entropyPool[32];
 
-// Clé de pilotage : la clé compilée (CassardSecret.h) tant que le mot de passe n'a pas été
-// changé depuis l'interface ; sinon la clé enregistrée en mémoire EEPROM. Elle est lue en RAM.
-uint8_t pilotKey[CassardKeyLength];
 
 // Matrice de LED (8 lignes x 12 colonnes). Elle n'est redessinée que si son
 // contenu change, au plus toutes les 20 ms (un rendu coûte environ 70 us) :
@@ -384,98 +379,6 @@ void endSession()
   pilotClient = NoClient;
 }
 
-// ---- Mot de passe modifiable depuis l'interface ----
-// L'interface calcule la nouvelle clé (PBKDF2, comme à la connexion) et l'envoie dans une trame
-// signée avec la clé actuelle : "SETKEY,<64 hexadécimaux>". Elle est enregistrée en EEPROM :
-//   "CKY1" | repère de la clé compilée (4 octets) | clé (32 octets) | contrôle (4 octets).
-// Le repère lie l'enregistrement à la clé compilée : régénérer CassardSecret.h et téléverser
-// remet le mot de passe d'origine (un ancien enregistrement n'est plus pris en compte).
-const int KeyRecordAddress = 0;
-const byte KeyRecordLength = 4 + 4 + CassardKeyLength + 4;
-
-void compiledKey(uint8_t* key)
-{
-  for (byte i = 0; i < CassardKeyLength; i++)
-    key[i] = CASSARD_PGM_BYTE(&CassardPilotKey[i]);
-}
-
-void keyRecordDigest(const uint8_t* data, byte length, uint8_t* first4)
-{
-  CassardSha256 sha;
-  uint8_t digest[32];
-  cassardSha256Begin(sha);
-  cassardSha256Update(sha, data, length);
-  cassardSha256End(sha, digest);
-  memcpy(first4, digest, 4);
-}
-
-void buildKeyRecord(const uint8_t* key, uint8_t* record)
-{
-  uint8_t defaultKey[CassardKeyLength];
-  compiledKey(defaultKey);
-  memcpy(record, "CKY1", 4);
-  keyRecordDigest(defaultKey, CassardKeyLength, record + 4);
-  memcpy(record + 8, key, CassardKeyLength);
-  keyRecordDigest(record, 8 + CassardKeyLength, record + 8 + CassardKeyLength);
-}
-
-void loadPilotKey()
-{
-  compiledKey(pilotKey);
-  uint8_t stored[KeyRecordLength];
-  for (byte i = 0; i < KeyRecordLength; i++)
-    stored[i] = EEPROM.read(KeyRecordAddress + i);
-  uint8_t expected[KeyRecordLength];
-  buildKeyRecord(stored + 8, expected);
-  if (memcmp(stored, expected, KeyRecordLength) == 0)
-  {
-    memcpy(pilotKey, stored + 8, CassardKeyLength);
-    Serial.println(F("Mot de passe de pilotage : valeur modifiee depuis l'interface"));
-  }
-}
-
-void storePilotKey(const uint8_t* key)
-{
-  uint8_t record[KeyRecordLength];
-  buildKeyRecord(key, record);
-  for (byte i = 0; i < KeyRecordLength; i++)
-    EEPROM.update(KeyRecordAddress + i, record[i]);
-  memcpy(pilotKey, key, CassardKeyLength);
-}
-
-bool parseHexKey(const char* hex, uint8_t* key)
-{
-  for (byte i = 0; i < CassardKeyLength * 2; i++)
-  {
-    char c = hex[i];
-    byte nibble;
-    if (c >= '0' && c <= '9') nibble = c - '0';
-    else if (c >= 'a' && c <= 'f') nibble = c - 'a' + 10;
-    else return false;
-    if (i % 2 == 0) key[i / 2] = nibble << 4;
-    else key[i / 2] |= nibble;
-  }
-  return hex[CassardKeyLength * 2] == 0;
-}
-
-// Nouvelle clé acceptée : les autres postes (signés avec l'ancienne clé) sont invalidés et
-// renvoyés à l'écran de connexion ; le navire est mis en sécurité.
-void changePilotKey(uint8_t client, const uint8_t* key)
-{
-  storePilotKey(key);
-  endSession();
-  for (uint8_t other = 0; other < WEBSOCKETS_SERVER_CLIENT_MAX; other++)
-  {
-    if (other == client)
-      continue;
-    if (sessions[other].ready || sessions[other].hasNonce)
-      reply(other, "AUTH,CLE");
-    sessions[other].ready = false;
-    sessions[other].hasNonce = false;
-  }
-  Serial.println(F("Mot de passe de pilotage modifie"));
-}
-
 void handleFrame(uint8_t client, const uint8_t* data, size_t length)
 {
   if (client >= WEBSOCKETS_SERVER_CLIENT_MAX)
@@ -508,7 +411,7 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
 
   char payload[MaxPayloadLength];
   if (!session.hasNonce ||
-      !cassardVerifyFrame(pilotKey, session.nonce, session.lastSequence, frame, payload, sizeof(payload)))
+      !cassardVerifyFrame(CassardPilotKey, session.nonce, session.lastSequence, frame, payload, sizeof(payload)))
   {
     noteError();
     reply(client, "AUTH,ERR");
@@ -528,23 +431,6 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
   {
     noteError();
     reply(client, "AUTH,ERR");
-    return;
-  }
-
-  if (strncmp(payload, "SETKEY,", 7) == 0)
-  {
-    uint8_t newKey[CassardKeyLength];
-    if (parseHexKey(payload + 7, newKey))
-    {
-      changePilotKey(client, newKey);
-      noteFrame();
-      reply(client, "KEY,OK");
-    }
-    else
-    {
-      noteError();
-      reply(client, "KEY,ERR");
-    }
     return;
   }
 
@@ -704,7 +590,6 @@ void setup()
   matrix.begin();
   updateMatrix();
   Wire.begin();
-  loadPilotKey();
   startWifi();
   httpServer.begin();
   webSocket.begin();
