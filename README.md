@@ -14,8 +14,7 @@ web/                       Application web, embarquée dans le firmware du modul
 firmware/                  Sketches Arduino
   ModuleCentral/           UNO R4 WiFi : Wi-Fi, pages web, WebSocket signé, maître I2C
   ModuleActionneurs/       Mega 2560, I2C 1 à 3 : tourelle, propulsion, quatre radars
-  ModulePropulsion/        Ancien Nano, I2C 2, remplacé par ModuleActionneurs
-  ModuleTourelle/          Ancien Nano, I2C 1, remplacé par ModuleActionneurs
+  ModulePropulsion/        Nano de la Carte_Propulsion (I2C 2) ; remplacé par ModuleActionneurs sur le Mega
   Carte_Tourelle100mm/      Carte Tourelle 100 mm (Nano, 2 servos) : firmware de la carte, maître R4 de démonstration, test
   libraries/CassardControl/  Bibliothèque partagée (protocole, servos, moteurs, LED)
 materiel/Carte_Tourelle100mm/  Fabrication de la carte (Gerber, nomenclatures) et scripts de génération
@@ -89,7 +88,6 @@ WebSockets 2.7.2) :
 | --- | --- | --- | --- |
 | ModuleCentral | UNO R4 WiFi | 131 128 o (50 %), dont 44 Ko de pages | 11 080 o (21 688 o) |
 | ModulePropulsion | Nano | 12 870 o (41 %) | 1 292 o (756 o) |
-| ModuleTourelle | Nano | 12 352 o (40 %) | 1 297 o (751 o) |
 
 Vérifier les implémentations de l'authentification (C++, JavaScript, Python) :
 `outils/test-authentification/lancer.sh`.

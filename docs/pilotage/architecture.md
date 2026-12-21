@@ -72,10 +72,9 @@ sequenceDiagram
   du pilote est perdue (WebSocket ferme ou sans reponse au ping, environ 3 s).
   La matrice de LED de la carte affiche clients, trames et erreurs (voir
   [montage-et-deploiement.md](./montage-et-deploiement.md#matrice-de-led-du-module-central)).
-- **Module propulsion** (`firmware/ModulePropulsion`) : esclave `2`; commande les moteurs
-  continus et le servo de direction.
-- **Module tourelle** (`firmware/ModuleTourelle`) : esclave `1`; commande les servos
-  d'azimut et d'elevation.
+- **Module actionneurs** (`firmware/ModuleActionneurs`, Mega 2560) : esclaves `1` (tourelle :
+  servos d'azimut et d'elevation), `2` (propulsion : moteurs continus et servo de direction)
+  et `3` (radars). `firmware/ModulePropulsion` reste le sketch Nano de la carte Carte_Propulsion.
 - **CassardControl** (`firmware/libraries/CassardControl`) : code partage des commandes,
   du protocole et des controles bas niveau.
 

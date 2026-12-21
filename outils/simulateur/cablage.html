@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation Cassard · câblage</title>
+<style>
+:root {
+	--bg: #0e1013; --card: #181b20; --line: #2a2f37; --ink: #e8ecf0; --muted: #8b94a0;
+	--orange: #ff6a1a; --green: #3ddc84; --red: #ff4d4d; --blue: #57a6ff; --pcb: #0f6e6a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at 30% 0, #1c2129, var(--bg) 60%); color: var(--ink);
+	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+header h1 { font-size: 15px; margin: 0; letter-spacing: .04em; }
+header p { margin: 0; color: var(--muted); flex: 1; }
+button { font: 600 12px inherit; border: 1px solid #5a3420; background: #2a1a12; color: #ffb38a; border-radius: 8px;
+	padding: 7px 12px; cursor: pointer; }
+button:hover { background: #3a2216; }
+html, body { height: 100%; overflow: hidden; }
+#stage { width: 1500px; transform-origin: top left; }
+main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px 20px; align-items: stretch; }
+.phone { display: flex; }
+.phone-frame { position: relative; height: 100%; background: #000; border-radius: 52px; padding: 12px; box-shadow: 0 0 0 2px #3a3f47, 0 20px 50px rgba(0,0,0,.6);
+	transform-origin: top left; }
+.phone-frame iframe { width: 390px; height: 844px; border: 0; border-radius: 42px; display: block; background: #101215; }
+.phone-caption { color: var(--muted); text-align: center; margin-top: 8px; font-size: 12px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.grow { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.log { color-scheme: dark; }
+.grow .log { flex: 1; height: 0 !important; min-height: 60px; contain: size; overflow-y: scroll; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
+.card h2 { margin: 0 0 10px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.card h2 small { color: var(--muted); font-weight: 500; }
+.tag { font: 600 10px ui-monospace, monospace; padding: 2px 6px; border-radius: 4px; background: #23303f; color: var(--blue); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin-bottom: 10px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+.uno { position: relative; width: 100%; max-width: 440px; margin: 0 auto 6px; aspect-ratio: 665 / 510; }
+.uno-img { width: 100%; height: 100%; display: block; border-radius: 10px; }
+.board-label { font: 600 11px ui-monospace, monospace; color: var(--muted); text-align: center; margin-bottom: 8px; }
+.matrix { position: absolute; left: 49.4%; top: 47%; width: 39%; height: 31.5%; display: grid; grid-template-columns: repeat(12, 1fr);
+	grid-template-rows: repeat(8, 1fr); gap: 3%; padding: 2% 2.5%; background: #11305c; border-radius: 4px; }
+.matrix i { border-radius: 50%; background: #2a1012; }
+.matrix i.on { background: #ff3b3b; box-shadow: 0 0 6px #ff3b3b; }
+.log { font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; background: #0b0d10; border: 1px solid var(--line); border-radius: 8px;
+	padding: 8px; height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
+.log .in { color: var(--blue); } .log .out { color: var(--green); } .log .info { color: var(--orange); }
+.log .mac { color: #c792ea; } .log .t { color: #59616d; }
+.relay { display: flex; align-items: center; gap: 12px; }
+.relay-lamp { width: 14px; height: 14px; border-radius: 50%; background: #2a1012; flex: none; }
+.relay[data-power="1"] .relay-lamp, .relay[data-power="3"] .relay-lamp { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+.relay[data-power="2"] .relay-lamp { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.relay-text { flex: 1; }
+.serial { height: 92px; color: #b8f5c8; }
+.bus { position: relative; height: 26px; border-radius: 6px; background: repeating-linear-gradient(90deg, #232831 0 8px, #1d2128 8px 16px); margin-bottom: 10px; overflow: hidden; }
+.bus b { position: absolute; top: 4px; left: -120px; font: 600 11px ui-monospace, monospace; background: var(--orange); color: #1a0d05;
+	padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.bus b.go { transition: left .45s ease-in; left: calc(100% + 10px); }
+.activity { margin-left: auto; font: 600 11px ui-monospace, monospace; color: var(--orange); }
+.leds { display: flex; gap: 12px; margin-left: auto; font-size: 11px; color: var(--muted); }
+.led { display: inline-flex; align-items: center; gap: 5px; }
+.led i { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+.led.ok i.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.led.err i.on { background: var(--red); box-shadow: 0 0 8px var(--red); }
+.phone { display: flex; }
+.phone-frame { position: relative; background: #000; border-radius: 52px; padding: 12px; box-shadow: 0 0 0 2px #3a3f47, 0 20px 50px rgba(0,0,0,.6); }
+.phone-frame iframe { width: 390px; height: 844px; border: 0; border-radius: 42px; display: block; background: #101215; }
+html, body { height: 100%; overflow: hidden; }
+#stage { width: 1500px; transform-origin: top left; }
+main { display: flex; gap: 20px; padding: 16px 20px; align-items: flex-start; }
+.schema { position: relative; height: 868px; aspect-ratio: 2120 / 1736; border-radius: 14px; overflow: hidden; background: #e6e3de; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.schema img, .schema svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+header a { color: var(--blue); text-decoration: none; font-weight: 600; }
+/* fils animés : traits pointillés qui défilent quand le courant circule */
+.flow { fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 3 26; opacity: 0; transition: opacity .25s; animation: flow 0.8s linear infinite; filter: drop-shadow(0 0 5px currentColor); }
+.flow.on { opacity: 1; }
+.flow.bus { stroke-dasharray: 2 18; animation-duration: .35s; stroke-width: 7; }
+@keyframes flow { to { stroke-dashoffset: -29; } }
+.glow { opacity: 0; transition: opacity .2s; }
+.glow.on { opacity: 1; }
+.badge { font: 700 26px -apple-system, "Segoe UI", sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 7px; stroke-linejoin: round; fill: #222; }
+.horn { transition: transform .3s ease-out; }
+.tint rect { fill: #888; mix-blend-mode: color; opacity: 0; transition: opacity .25s, fill .25s; }
+.shaft { stroke: #ff6a1a; stroke-width: 10; stroke-dasharray: 10 10; opacity: 0; animation: shaft 1s linear infinite; }
+@keyframes shaft { to { stroke-dashoffset: -20; } }
+.blink { animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+<div id="stage">
+<header>
+	<h1>SIMULATION · SCHÉMA DE CÂBLAGE</h1>
+	<p>Application web réelle à gauche, câblage du module actionneurs animé d'après les commandes à droite</p>
+	<a href="/simulation.html">← Tableau de bord des cartes</a>
+</header>
+<main>
+	<section class="phone"><div class="phone-frame"><iframe id="app" src="/index.html" title="Application de pilotage"></iframe></div></section>
+	<section class="schema">
+		<img src="/vue_realiste.jpg" alt="Schéma de câblage du module actionneurs">
+		<svg viewBox="0 0 2120 1736" xmlns="http://www.w3.org/2000/svg">
+			<!-- moteurs : teinte du corps (vert avant, orange arrière, ambre sous tension à l'arrêt) -->
+			<g id="tint-l" class="tint"><rect x="65" y="636" width="170" height="114" rx="14"/><rect x="235" y="644" width="30" height="98" rx="8"/></g>
+			<g id="tint-r" class="tint"><rect x="65" y="823" width="170" height="114" rx="14"/><rect x="235" y="832" width="30" height="98" rx="8"/></g>
+			<path class="flow pw" style="color:#ffb000" stroke="#ffb000" d="M114 1210 C112 1150 150 1113 200 1113 L242 1113 C320 1120 400 1150 470 1156"/>
+			<path class="flow rp" style="color:#ffb000" stroke="#ffb000" d="M472 1105 C440 1100 380 1075 350 1040 C330 1015 315 985 335 950"/>
+			<path class="flow rp" style="color:#ffb000" stroke="#ffb000" d="M472 1105 C410 1130 378 1180 376 1240 C376 1262 385 1272 410 1272 L465 1272"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M697 1272 C740 1268 780 1245 812 1240"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M812 1255 C815 1190 850 1150 900 1115 C930 1100 940 1097 975 1097 L2062 1097 C2085 1097 2092 1085 2092 1060 L2092 660 C2092 635 2075 625 2045 625 L1800 625 C1750 625 1722 615 1722 585 L1722 250"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1052 1097 L1052 1163"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1330 1097 L1330 1163"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1607 1097 L1607 1163"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1884 1097 L1884 1163"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1722 250 C1722 215 1750 208 1822 208"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1722 440 C1722 400 1750 392 1822 390"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1722 600 C1725 580 1760 572 1822 570"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1539 290 C1545 360 1600 390 1690 430 C1715 445 1722 470 1722 500"/>
+			<path class="flow rp" style="color:#ff3b3b" stroke="#ff3b3b" d="M1722 600 C1722 620 1690 640 1600 628 C1580 625 1570 640 1569 652"/>
+			<path class="flow " style="color:#3ddc84" stroke="#3ddc84" d="M839 122 C845 85 860 67 880 67 L1000 70 C1030 80 1050 120 1050 200 L1050 380 C1047 440 1000 500 990 580 C984 640 984 700 984 760 L984 950 C984 1000 960 1015 900 1033 C800 1050 700 1050 650 1060 C635 1065 625 1070 622 1078" id="ctl"/>
+			<path class="flow bus i2c" style="color:#57a6ff" stroke="#57a6ff" d="M630 122 C630 40 680 19 760 19 L1040 19 C1090 19 1100 50 1115 100 C1140 200 1150 300 1160 340 C1170 380 1200 375 1240 368 C1270 362 1286 330 1286 290"/>
+			<path class="flow bus i2c" style="color:#57a6ff" stroke="#57a6ff" d="M649 122 C649 60 690 35 760 35 L1040 35 C1085 35 1100 70 1112 110 C1135 210 1148 310 1160 345 C1175 375 1215 380 1250 372 C1275 360 1271 330 1271 290"/>
+			<path class="flow bus i2c" style="color:#57a6ff" stroke="#57a6ff" d="M1416 295 C1416 450 1290 540 1288 655"/>
+			<path class="flow bus i2c" style="color:#57a6ff" stroke="#57a6ff" d="M1434 295 C1434 450 1305 540 1305 655"/>
+			<path class="flow motor-l" style="color:#ff6a1a" stroke="#ff6a1a" d="M266 666 C320 670 330 740 385 742"/>
+			<path class="flow motor-l" style="color:#ff6a1a" stroke="#ff6a1a" d="M265 719 C320 725 330 790 380 792"/>
+			<path class="flow motor-r" style="color:#ff6a1a" stroke="#ff6a1a" d="M267 855 C320 855 340 845 382 843"/>
+			<path class="flow motor-r" style="color:#ff6a1a" stroke="#ff6a1a" d="M267 905 C320 905 340 890 382 885"/>
+			<line class="shaft" id="shaft-l" x1="34" y1="693" x2="66" y2="693"/>
+			<line class="shaft" id="shaft-r" x1="34" y1="880" x2="66" y2="880"/>
+			<text class="badge" id="t-ml" x="70" y="626">0 %</text>
+			<text class="badge" id="t-mr" x="70" y="813">0 %</text>
+			<!-- témoins -->
+			<rect class="glow" id="led-relay" x="632" y="1106" width="24" height="13" rx="3" fill="#3dff8a"/>
+			<circle class="glow" id="led-mega" cx="1548" cy="849" r="9" fill="#3dff8a"/>
+			<circle class="glow blink" id="led-i2c" cx="1565" cy="849" r="9" fill="#ff4d4d"/>
+			<g id="uln"></g>
+<g class="horn" id="horn-barre" style="transform-origin:1946px 203px"><line x1="1946" y1="128" x2="1946" y2="278" stroke="#f3f3ee" stroke-width="26" stroke-linecap="round"/><line x1="1946" y1="133" x2="1946" y2="273" stroke="#ff6a1a" stroke-width="12" stroke-linecap="round"/><circle cx="1946" cy="203" r="12" fill="#222"/></g>
+			<text class="badge" id="t-barre" x="2032" y="217">90°</text>
+			<g class="horn" id="horn-azimut" style="transform-origin:1946px 383px"><line x1="1946" y1="308" x2="1946" y2="458" stroke="#f3f3ee" stroke-width="26" stroke-linecap="round"/><line x1="1946" y1="313" x2="1946" y2="453" stroke="#ff6a1a" stroke-width="12" stroke-linecap="round"/><circle cx="1946" cy="383" r="12" fill="#222"/></g>
+			<text class="badge" id="t-azimut" x="2032" y="397">90°</text>
+			<g class="horn" id="horn-elevation" style="transform-origin:1946px 562px"><line x1="1946" y1="487" x2="1946" y2="637" stroke="#f3f3ee" stroke-width="26" stroke-linecap="round"/><line x1="1946" y1="492" x2="1946" y2="632" stroke="#ff6a1a" stroke-width="12" stroke-linecap="round"/><circle cx="1946" cy="562" r="12" fill="#222"/></g>
+			<text class="badge" id="t-elevation" x="2032" y="576">90°</text>
+			<text class="badge" id="t-relay" x="452" y="1213" style="font-size:22px">Relais coupé</text>
+		</svg>
+	</section>
+</main>
+</div>
+<script>
+var NS = "http://www.w3.org/2000/svg";
+var pw = 0;
+var last = { l: { power: 0 }, r: { power: 0 } };
+
+// LED rouges des quatre cartes ULN2003 (allumées quand le 5 V est présent)
+[[1068, 1100, 1133, 1165], [1345, 1377, 1410, 1442], [1622, 1655, 1687, 1720], [1899, 1931, 1964, 1995]].forEach(function(xs)
+{
+	xs.forEach(function(x)
+	{
+		var c = document.createElementNS(NS, "circle");
+		c.setAttribute("cx", x); c.setAttribute("cy", 1289); c.setAttribute("r", 7);
+		c.setAttribute("fill", "#ff4d4d"); c.setAttribute("class", "glow uln");
+		document.getElementById("uln").appendChild(c);
+	});
+});
+
+function toggle(selector, on)
+{
+	Array.prototype.forEach.call(document.querySelectorAll(selector), function(e) { e.classList.toggle("on", on); });
+}
+var RELAY_LABEL = ["Relais coupé", "Démarrage…", "Relais fermé", "Coupure…"];
+var pulse = {};
+function flash(selector, ms)
+{
+	toggle(selector, true);
+	clearTimeout(pulse[selector]);
+	pulse[selector] = setTimeout(function() { toggle(selector, false); }, ms);
+}
+// Un moteur est sous tension dès que le relais est fermé : ambre à l'arrêt, vert en marche avant,
+// orange en marche arrière (de plus en plus vif avec la puissance), arbre qui tourne.
+function motor(side, m)
+{
+	last[side] = m;
+	var powered = pw !== 0;
+	var running = powered && m.power !== 0;
+	var tint = document.querySelector("#tint-" + side + " rect");
+	var rects = document.querySelectorAll("#tint-" + side + " rect");
+	var color = running ? (m.power > 0 ? "#00d65a" : "#ff5a00") : "#ffb000";
+	Array.prototype.forEach.call(rects, function(r)
+	{
+		r.style.fill = color;
+		r.style.opacity = !powered ? 0 : running ? (0.55 + Math.abs(m.power) / 100 * 0.45).toFixed(2) : 0.35;
+	});
+	var shaft = document.getElementById("shaft-" + side);
+	shaft.style.opacity = running ? 1 : 0;
+	shaft.style.animationDuration = running ? (0.9 - Math.abs(m.power) / 100 * 0.75).toFixed(2) + "s" : "1s";
+	shaft.style.animationDirection = m.power > 0 ? "reverse" : "normal";
+	toggle(".motor-" + side, running);
+	Array.prototype.forEach.call(document.querySelectorAll(".motor-" + side), function(p)
+	{
+		p.style.animationDirection = m.power < 0 ? "reverse" : "normal";
+	});
+	document.getElementById("t-m" + side).textContent = (m.power > 0 ? "AV " : m.power < 0 ? "AR " : "") + Math.abs(m.power) + " %";
+}
+function horn(name, rotation, label)
+{
+	document.getElementById("horn-" + name).style.transform = "rotate(" + (rotation - 22) + "deg)";
+	document.getElementById("t-" + name).textContent = label;
+}
+var handlers = {
+	power: function(e)
+	{
+		pw = e.state;
+		var live = e.state !== 0;
+		toggle(".pw", live);
+		toggle(".rp", live);
+		toggle("#ctl", e.state === 1 || e.state === 2);
+		toggle("#led-relay", live);
+		toggle("#led-mega", live);
+		toggle(".uln", live);
+		document.getElementById("t-relay").textContent = RELAY_LABEL[e.state];
+		motor("l", last.l);
+		motor("r", last.r);
+	},
+	i2c: function(e) { flash(".i2c", 600); },
+	nano: function(e)
+	{
+		var s = e.state;
+		if(e.addr === 2)
+		{
+			motor("l", s.left);
+			motor("r", s.right);
+			horn("barre", s.rudder - 90, s.rudder + "°");
+			toggle("#led-i2c", !!s.error);
+		}
+		else
+		{
+			horn("azimut", s.azimut - 90, s.azimut + "°");
+			horn("elevation", -s.elevation, s.elevation + "°");
+		}
+	}
+};
+horn("barre", 0, "90°"); horn("azimut", 0, "90°"); horn("elevation", 0, "0°");
+new EventSource("/evenements").onmessage = function(message)
+{
+	var event = JSON.parse(message.data);
+	if(handlers[event.t]) { handlers[event.t](event); }
+};
+if(location.search.indexOf("demo") >= 0)
+{
+	handlers.power({ state: 2 });
+	handlers.i2c({});
+	handlers.nano({ addr: 2, state: { left: { power: 60 }, right: { power: -40 }, rudder: 60, error: false } });
+	handlers.nano({ addr: 1, state: { azimut: 130, elevation: 40 } });
+}
+
+function fitStage()
+{
+	var stage = document.getElementById("stage");
+	stage.style.transform = "none";
+	var w = stage.offsetWidth, h = stage.offsetHeight;
+	var scale = Math.min(window.innerWidth / w, window.innerHeight / h);
+	stage.style.transform = "translateX(" + ((window.innerWidth - w * scale) / 2) + "px) scale(" + scale + ")";
+}
+window.addEventListener("resize", fitStage);
+fitStage();
+</script>
+</body>
+</html>

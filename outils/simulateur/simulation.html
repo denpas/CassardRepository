@@ -47,6 +47,11 @@ main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
 	padding: 8px; height: 150px; overflow: auto; white-space: pre-wrap; word-break: break-all; }
 .log .in { color: var(--blue); } .log .out { color: var(--green); } .log .info { color: var(--orange); }
 .log .mac { color: #c792ea; } .log .t { color: #59616d; }
+.relay { display: flex; align-items: center; gap: 12px; }
+.relay-lamp { width: 14px; height: 14px; border-radius: 50%; background: #2a1012; flex: none; }
+.relay[data-power="1"] .relay-lamp, .relay[data-power="3"] .relay-lamp { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+.relay[data-power="2"] .relay-lamp { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.relay-text { flex: 1; }
 .serial { height: 92px; color: #b8f5c8; }
 .bus { position: relative; height: 26px; border-radius: 6px; background: repeating-linear-gradient(90deg, #232831 0 8px, #1d2128 8px 16px); margin-bottom: 10px; overflow: hidden; }
 .bus b { position: absolute; top: 4px; left: -120px; font: 600 11px ui-monospace, monospace; background: var(--orange); color: #1a0d05;
@@ -90,6 +95,7 @@ main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
 <header>
 	<h1>SIMULATION · PILOTAGE CASSARD</h1>
 	<p>Application web réelle · carte maître UNO R4 WiFi et cartes Nano simulées d'après leur firmware · iPhone 16e</p>
+	<a href="/cablage.html" style="color:var(--blue);font-weight:600;text-decoration:none">Schéma de câblage →</a>
 	<button id="cut" type="button" title="Plus aucune trame ne passe ; la carte le détecte par le ping (~3 s)">Couper le Wi-Fi du téléphone</button>
 </header>
 <main>
@@ -98,6 +104,15 @@ main { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
 	</section>
 
 	<div class="col">
+		<section class="card" id="card-relay">
+			<h2>Relais de puissance <span class="tag">D7</span></h2>
+			<div class="relay" id="relay" data-power="0">
+				<span class="relay-lamp"></span>
+				<span class="relay-text" id="relay-state">coupé</span>
+				<button type="button" id="relay-on">Démarrer</button>
+				<button type="button" id="relay-off">Couper</button>
+			</div>
+		</section>
 		<section class="card" id="card-master">
 			<h2>Carte maître <small>Arduino UNO R4 WiFi</small></h2>
 			<div class="uno">
@@ -338,7 +353,16 @@ function setMotor(side, motor)
 	label.textContent = (forward ? "avant " : "arrière ") + Math.abs(motor.power) + " % · PWM " + motor.pwm + " · DIR " + (motor.dir ? "HIGH" : "LOW");
 }
 
+var RELAY_TEXT = ["Coupé : Mega, servos, moteurs et radars hors tension", "Démarrage… (2,5 s)",
+	"En service : bus I2C alimenté", "Arrêt des moteurs puis coupure…"];
 var handlers = {
+	power: function(e)
+	{
+		document.getElementById("relay").setAttribute("data-power", e.state);
+		document.getElementById("relay-state").textContent = RELAY_TEXT[e.state];
+		document.getElementById("relay-on").disabled = e.state !== 0;
+		document.getElementById("relay-off").disabled = e.state !== 1 && e.state !== 2;
+	},
 	serial: function(e)
 	{
 		append("serial", '<span class="t">' + time(e.ms) + "</span> " + escapeHtml(e.text), 30);
@@ -491,6 +515,9 @@ new EventSource("/evenements").onmessage = function(message)
 		handlers[event.t](event);
 	}
 };
+
+document.getElementById("relay-on").addEventListener("click", function() { fetch("/sim/relais/marche", { method: "POST" }); });
+document.getElementById("relay-off").addEventListener("click", function() { fetch("/sim/relais/arret", { method: "POST" }); });
 
 document.getElementById("cut").addEventListener("click", function()
 {

@@ -17,7 +17,7 @@ Puis ouvrir http://localhost:8080/simulation.html (mot de passe de démo
 | --- | --- | --- |
 | Carte maître UNO R4 WiFi | Poignée de main `AUTH` / `NONCE`, vérification HMAC et séquence, plusieurs postes en même temps (une session par poste), arrêt de sécurité sur perte de liaison du pilote (~3 s), validation des trames, matrice de LED (clients de l'application, appareils Wi-Fi, trames, erreurs, témoin de vie) calculée comme `updateMatrix()`, messages du moniteur série | `firmware/ModuleCentral/ModuleCentral.ino` |
 | Nano propulsion (I2C 2) | Mélange proportionnel (division entière comme en C), PWM `\|puissance\| × 190 / 100`, moteurs en miroir (DIR), servo de barre `90 ± angle`, LED OK / erreur | `firmware/ModulePropulsion/PropulsionCONTControler.h` |
-| Nano tourelle (I2C 1) | `GoToPos` : servos d'azimut (0–180) et d'élévation (0–80) | `firmware/ModuleTourelle/TourelleControler.h` |
+| Nano tourelle (I2C 1) | `GoToPos` : servos d'azimut (0–180) et d'élévation (0–80) | `firmware/ModuleActionneurs/TourelleControler.h` |
 
 Le tableau de bord affiche l'application dans un iPhone 16e, la matrice et le
 moniteur série du R4, les échanges WebSocket (signatures HMAC en violet), les

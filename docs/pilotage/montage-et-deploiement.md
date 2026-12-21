@@ -88,7 +88,7 @@ bruit sert a l'alea du nonce de session.
 
 1. Installer l'environnement decrit dans le [README](../../README.md#compiler-et-téléverser)
    (coeurs `arduino:avr` et `arduino:renesas_uno`, bibliotheque WebSockets).
-2. Compiler et televerser `ModulePropulsion` et `ModuleTourelle` sur leurs Nano.
+2. Compiler et televerser `ModuleActionneurs` sur le Mega 2560.
 3. Generer la cle de pilotage (`python3 outils/generer-cle-pilotage.py`,
    voir [securite.md](./securite.md)) : `firmware/ModuleCentral/CassardSecret.h`.
 4. Creer `firmware/ModuleCentral/CassardWifi.h` a partir de `CassardWifi.exemple.h` :
@@ -110,7 +110,7 @@ Exemples Arduino CLI depuis la racine du depot :
 
 ```sh
 arduino-cli compile --fqbn arduino:avr:nano --libraries firmware/libraries firmware/ModulePropulsion
-arduino-cli compile --fqbn arduino:avr:nano --libraries firmware/libraries firmware/ModuleTourelle
+arduino-cli compile --fqbn arduino:avr:mega --libraries firmware/libraries firmware/ModuleActionneurs
 arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi --libraries firmware/libraries firmware/ModuleCentral
 ```
 

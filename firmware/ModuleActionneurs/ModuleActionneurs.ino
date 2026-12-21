@@ -1,6 +1,6 @@
 // Module actionneurs du Cassard — Arduino Mega 2560.
 //
-// Remplace les deux Nano (ModuleTourelle et ModulePropulsion) et ajoute les radars.
+// Remplace les deux Nano (anciens Nano de tourelle et de propulsion) et ajoute les radars.
 // Esclave I2C du module central ; la carte répond à elle seule aux trois adresses :
 //   1 tourelle (azimut, élévation), 2 propulsion (deux moteurs, barre), 3 radars.
 // Les trames tourelle et propulsion sont celles des Nano, inchangées.

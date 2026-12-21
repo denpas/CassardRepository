@@ -6,7 +6,7 @@ bord /simulation.html et le flux d'événements /evenements (Server-Sent Events)
 WebSocket : comportement de firmware/ModuleCentral/ModuleCentral.ino (session signée, reprise
 par un autre poste, arrêt de sécurité sur perte de liaison).
 Les cartes Nano reproduisent firmware/ModulePropulsion/PropulsionCONTControler.h
-et firmware/ModuleTourelle/TourelleControler.h.
+et firmware/ModuleActionneurs/TourelleControler.h.
 
     python3 outils/simulateur/simulateur.py
     puis ouvrir http://localhost:8080/simulation.html
@@ -160,6 +160,7 @@ power = {"state": 0, "level": 0}
 def set_power(state):
     power["state"] = state
     serial("Puissance : " + ("coupee", "demarrage", "prete", "arret en cours")[state])
+    emit(t="power", state=state)
     for c, session in list(sessions.items()):
         if session["ready"] and c in clients:
             clients[c].send(f"POWER,{state}")
@@ -403,7 +404,7 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if not self.path.startswith(("/simulation.html", "/evenements")):
+        if not self.path.startswith(("/simulation.html", "/cablage.html", "/vue_realiste.jpg", "/evenements")):
             note_wifi_device(self.client_address[0])
         if self.path.startswith("/simulation.html"):
             body = DASHBOARD.read_bytes()
@@ -413,6 +414,10 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        if self.path.startswith("/cablage.html"):
+            return self.send_file(ICI / "cablage.html", "text/html; charset=utf-8")
+        if self.path == "/vue_realiste.jpg":
+            return self.send_file(ICI.parent.parent / "docs" / "ModuleActionneurs" / "img" / "vue_realiste.jpg", "image/jpeg")
         if self.path == "/uno-r4-wifi.png":
             body = (ICI / "uno-r4-wifi.png").read_bytes()
             self.send_response(200)
@@ -427,6 +432,14 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
             return self.serve_link()
         return super().do_GET()
 
+    def send_file(self, path, content_type):
+        body = path.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def serve_link(self):
         """Sert _cassard-link.js en remplaçant, en mémoire, le port WebSocket de la carte."""
         source = (WEB / "_cassard-link.js").read_text(encoding="utf-8")
@@ -438,6 +451,9 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self):
+        if self.path in ("/sim/relais/marche", "/sim/relais/arret"):
+            with lock:
+                request_power(self.path.endswith("marche"))
         if self.path == "/sim/couper":
             with lock:
                 target = clients.get(master["pilot"]) or (clients[max(clients)] if clients else None)
@@ -457,6 +473,7 @@ class HttpHandler(http.server.SimpleHTTPRequestHandler):
                                   text="Point d'acces Wi-Fi \"cassard\" (WPA2) : interface sur http://192.168.4.1")))
             publish_master()
             publish_wifi()
+            q.put(json.dumps(dict(t="power", ms=int(time.time() * 1000), state=power["state"])))
             for nano in nanos.values():
                 nano.publish()
         try:
