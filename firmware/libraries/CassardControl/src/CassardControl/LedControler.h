@@ -1,3 +1,4 @@
+#pragma once
 //#ifndef LedControler_h
 //#define LedControler_h
 
@@ -154,13 +155,13 @@ void LedControler::Update()
 	unsigned long ms = millis();
 	if (this->_blinking)
 	{  
-		SerialLog.Log("[" + _id + " (" + this->_ledPinString + ")] Blinking ...");
+		if (!SerialLog.suspended) SerialLog.Log("[" + _id + " (" + this->_ledPinString + ")] Blinking ...");
 		if (this->_state == LED_OFF)
 		{
 		if ((ms - this->_lastTimeChange) > this->_delayOn) // time to go OFF
 		{
 			this->_lastTimeChange = ms;
-			SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin OFF");
+			if (!SerialLog.suspended) SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin OFF");
 			digitalWrite(this->_ledPin, LOW);
 			if (this->_stopBlinking)
 			{
@@ -175,7 +176,7 @@ void LedControler::Update()
 			if ((ms - this->_lastTimeChange) > this->_delayOff) // time to go ON
 			{
 				_lastTimeChange = ms;
-				SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin ON");
+				if (!SerialLog.suspended) SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin ON");
 				digitalWrite(_ledPin, HIGH);
 				this->_state = LED_OFF;
 
@@ -194,11 +195,11 @@ void LedControler::Update()
 	{
 		if (this->_state == LED_OFF)
 		{
-			SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin OFF");
+			if (!SerialLog.suspended) SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin OFF");
 			digitalWrite(this->_ledPin, LOW);
 		} else
 		{
-			SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin ON");
+			if (!SerialLog.suspended) SerialLog.Log("[" + this->_id + " (" + this->_ledPinString + ")] Set pin ON");
 			digitalWrite(this->_ledPin, HIGH);
 		}
 	}

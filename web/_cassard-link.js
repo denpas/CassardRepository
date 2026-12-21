@@ -192,6 +192,9 @@ var CassardLink = (function()
 		ferme: "Non connecté"
 	};
 
+	// Puissance prête (2) : on affiche simplement « Connecté ».
+	var POWER_LABELS = { 0: "Puissance coupée", 1: "Démarrage…", 3: "Arrêt…" };
+
 	function shell()
 	{
 		try
@@ -230,7 +233,9 @@ var CassardLink = (function()
 	function connect(options)
 	{
 		var key = readKey();
-		var boat = { readyState: 0, status: "connexion" };
+		// power : état du relais de puissance annoncé par le navire (0 coupée, 1 démarrage,
+		// 2 prête, 3 arrêt en cours), null tant qu'il n'est pas connu.
+		var boat = { readyState: 0, status: "connexion", power: null };
 		var views = [];
 		var socket = null;
 		var nonce = null;
@@ -309,6 +314,11 @@ var CassardLink = (function()
 							return;
 						}
 					}
+					else if(line.indexOf("POWER,") === 0)
+					{
+						boat.power = parseInt(line.substr(6), 10);
+						views.forEach(function(view) { view._status(boat.status); view._power(boat.power); });
+					}
 					else if(line !== "")
 					{
 						views.forEach(function(view) { view._message(line); });
@@ -323,6 +333,8 @@ var CassardLink = (function()
 				}
 				var wasOpen = boat.readyState === 1;
 				boat.readyState = 3;
+				boat.power = null;
+				views.forEach(function(view) { view._power(null); });
 				if(wasOpen)
 				{
 					views.forEach(function(view) { view._close(); });
@@ -366,20 +378,22 @@ var CassardLink = (function()
 		// onopen, onclose, onmessage) ; elle met aussi à jour le témoin #ws_state.
 		boat.attach = function(screenDocument)
 		{
-			var view = { onopen: null, onclose: null, onerror: null, onmessage: null };
+			var view = { onopen: null, onclose: null, onerror: null, onmessage: null, onpower: null };
 			Object.defineProperty(view, "readyState", { get: function() { return boat.readyState; } });
 			view.send = boat.send;
 			view.close = function() {};
 			view._open = function() { if(view.onopen) view.onopen(); };
 			view._close = function() { if(view.onclose) view.onclose(); };
 			view._message = function(line) { if(view.onmessage) view.onmessage({ data: line }); };
+			view._power = function(power) { if(view.onpower) view.onpower(power); };
 			view._status = function(status)
 			{
 				var label = screenDocument && screenDocument.getElementById("ws_state");
 				if(label)
 				{
-					label.textContent = STATUS_LABELS[status] || status;
-					label.classList.toggle("connected", status === "connecte");
+					var powerLabel = status === "connecte" ? POWER_LABELS[boat.power] : null;
+					label.textContent = powerLabel || STATUS_LABELS[status] || status;
+					label.classList.toggle("connected", status === "connecte" && !powerLabel);
 				}
 			};
 			views.push(view);
@@ -390,7 +404,9 @@ var CassardLink = (function()
 				if(boat.readyState === 1)
 				{
 					view._open();
+					view._status(boat.status);
 				}
+				view._power(boat.power);
 			}, 0);
 			return view;
 		};

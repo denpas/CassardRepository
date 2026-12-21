@@ -162,6 +162,66 @@ button.app-button {
 	max-width: 660px;
 }
 
+/* Relais de puissance (tableau de bord) */
+.power-panel {
+	align-items: center;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	box-shadow: 0 6px 22px rgba(20, 43, 69, 0.045);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-top: 30px;
+	padding: 18px 22px;
+}
+
+.power-text {
+	flex: 1 1 200px;
+	min-width: 0;
+}
+
+.power-text h2 {
+	color: var(--navy);
+	font-size: 17px;
+	margin: 0 0 2px;
+}
+
+.power-text p {
+	color: var(--muted);
+	font-size: 14px;
+	margin: 0;
+}
+
+.power-lamp {
+	background: #b4c0cc;
+	border-radius: 50%;
+	flex: 0 0 auto;
+	height: 14px;
+	width: 14px;
+}
+
+.power-panel[data-power="1"] .power-lamp,
+.power-panel[data-power="3"] .power-lamp {
+	background: #e5a13d;
+}
+
+.power-panel[data-power="2"] .power-lamp {
+	background: #2fa36b;
+}
+
+.power-panel .app-button {
+	min-height: 44px;
+	min-width: 112px;
+}
+
+.power-panel .app-button:disabled {
+	background: #e1e8ef;
+	color: #718096;
+	cursor: default;
+	transform: none;
+}
+
 .module-grid {
 	display: grid;
 	gap: 16px;

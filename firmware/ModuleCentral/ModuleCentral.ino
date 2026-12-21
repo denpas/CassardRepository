@@ -3,7 +3,7 @@
 // Sert l'interface web (port 80, pages compressées en flash dans PagesWeb.h)
 // et le WebSocket de pilotage (port 81). Chaque trame signée est vérifiée
 // (CassardAuth.h), validée, puis transmise par I2C au module concerné
-// (adresse 1 tourelle, 2 propulsion).
+// (adresse 1 tourelle, 2 propulsion, 3 radars : toutes servies par le Mega).
 //
 // Bibliothèques : paquet « Arduino UNO R4 Boards » (WiFiS3, Wire,
 // Arduino_LED_Matrix) et WebSockets de Markus Sattler (Links2004) >= 2.7.
@@ -43,6 +43,13 @@ const uint8_t NoClient = 0xFF;
 const byte MaxCommandLength = 5;
 const byte MaxFrameLength = 64;
 const byte MaxPayloadLength = 24;
+
+// Relais de puissance : il alimente tout sauf cette carte (module des moteurs, convertisseur
+// 5 V, donc Mega, servos, radars et bornier I2C). Module relais actif à l'état haut, avec une
+// résistance de 10 kohms entre l'entrée et la masse : puissance coupée pendant un redémarrage.
+const uint8_t PinRelaisPuissance = 7;
+const uint32_t PuissanceDemarrageMs = 2500;   // alimentation 5 V stable et Mega démarré
+const uint32_t PuissanceArretMs = 300;        // moteurs déjà arrêtés quand le contact s'ouvre
 
 WiFiServer httpServer(HttpPort);
 // Adaptations de la bibliothèque WebSockets à l'UNO R4 (WiFiS3) :
@@ -92,6 +99,12 @@ struct ClientSession
 ClientSession sessions[WEBSOCKETS_SERVER_CLIENT_MAX];
 uint8_t pilotClient = NoClient;
 uint8_t entropyPool[32];
+
+// Valeurs transmises à l'application ("POWER,<etat>").
+enum PowerState : uint8_t { PowerOff = 0, PowerStarting = 1, PowerReady = 2, PowerStopping = 3 };
+PowerState powerState = PowerOff;
+uint32_t powerStateMs = 0;
+uint8_t proportionalLevel = 0;                // réactivité demandée, renvoyée au Mega à chaque démarrage
 
 
 // Matrice de LED (8 lignes x 12 colonnes). Elle n'est redessinée que si son
@@ -156,6 +169,10 @@ byte expectedCommandLength(const byte* command, byte fieldCount)
       command[1] == TOURELLE_SETAZIMUTELEVATION)
     return fieldCount == 5 && command[2] <= 180 && command[3] <= 80 ? 5 : 0;
 
+  if (command[0] == MODULE_ALIMENTATION &&
+      (command[1] == ALIMENTATION_MARCHE || command[1] == ALIMENTATION_ARRET))
+    return fieldCount == 3 ? 3 : 0;
+
   if (command[0] == MODULE_PROPULSION)
   {
     if (command[1] == PROPULSION_STOPENGINE ||
@@ -169,6 +186,16 @@ byte expectedCommandLength(const byte* command, byte fieldCount)
       return fieldCount == 4 && command[2] <= 90 ? 4 : 0;
     if (command[1] == PROPULSION_SETPROPORTIONALMODE)
       return fieldCount == 4 && command[2] <= 5 ? 4 : 0;
+  }
+
+  // Radars : numéro 1 à 4, 0 pour tous ; vitesse en tr/min.
+  if (command[0] == MODULE_RADAR)
+  {
+    if (command[1] == RADAR_ROTATERIGHT ||
+        command[1] == RADAR_ROTATELEFT)
+      return fieldCount == 5 && command[2] <= RADAR_COUNT && command[3] <= RADAR_MAXSPEED ? 5 : 0;
+    if (command[1] == RADAR_STOP)
+      return fieldCount == 4 && command[2] <= RADAR_COUNT ? 4 : 0;
   }
 
   return 0;
@@ -199,7 +226,8 @@ bool parseCommand(const char* frame, byte* command, byte& fieldCount)
   }
 
   if (fieldCount == 0 ||
-      (command[0] != MODULE_TOURELLE && command[0] != MODULE_PROPULSION) ||
+      (command[0] != MODULE_TOURELLE && command[0] != MODULE_PROPULSION &&
+       command[0] != MODULE_RADAR && command[0] != MODULE_ALIMENTATION) ||
       expectedCommandLength(command, fieldCount) != fieldCount)
     return false;
 
@@ -214,12 +242,29 @@ void noteI2cFrame()
   matrixDirty = true;
 }
 
+// Sans puissance, le bus n'est pas alimenté : rien n'est émis.
 void forwardCommand(const byte* command, byte fieldCount)
 {
+  if (powerState != PowerReady)
+    return;
   noteI2cFrame();
   Wire.beginTransmission(command[0]);
   for (byte field = 0; field < fieldCount; field++)
     Wire.write(command[field]);
+  Wire.endTransmission();
+}
+
+// Battement vers le module actionneurs (Mega) : s'il cesse plus de 2 s (central bloqué, fil
+// I2C coupé), le Mega arrête les moteurs et recentre la barre.
+void sendHeartbeat()
+{
+  static uint32_t lastHeartbeatMs = 0;
+  if (powerState != PowerReady || millis() - lastHeartbeatMs < 250)
+    return;
+  lastHeartbeatMs = millis();
+  const byte heartbeat[] = { MODULE_PROPULSION, PROPULSION_HEARTBEAT, END_OF_TRAME };
+  Wire.beginTransmission(MODULE_PROPULSION);
+  Wire.write(heartbeat, sizeof(heartbeat));
   Wire.endTransmission();
 }
 
@@ -229,6 +274,68 @@ void sendSafeStop()
   const byte goStraight[] = { MODULE_PROPULSION, PROPULSION_GOSTRAIGHT, END_OF_TRAME };
   forwardCommand(stopEngine, sizeof(stopEngine));
   forwardCommand(goStraight, sizeof(goStraight));
+}
+
+// ---------- Relais de puissance ----------
+
+void sendPowerState(uint8_t client)
+{
+  char message[] = "POWER,0";
+  message[6] = '0' + powerState;
+  webSocket.sendTXT(client, message);
+}
+
+void setPowerState(PowerState state)
+{
+  powerState = state;
+  powerStateMs = millis();
+  static const char* const names[] = { "coupee", "demarrage", "prete", "arret en cours" };
+  Serial.print(F("Puissance : "));
+  Serial.println(names[state]);
+  for (uint8_t client = 0; client < WEBSOCKETS_SERVER_CLIENT_MAX; client++)
+    if (sessions[client].ready)
+      sendPowerState(client);
+}
+
+// Bus relâché quand le Mega n'est plus alimenté : aucun courant ne passe par SDA et SCL.
+void releaseI2c()
+{
+  Wire.end();
+  pinMode(SDA, INPUT);
+  pinMode(SCL, INPUT);
+}
+
+void requestPower(bool on)
+{
+  if (on && powerState == PowerOff)
+  {
+    digitalWrite(PinRelaisPuissance, HIGH);
+    setPowerState(PowerStarting);
+  }
+  else if (!on && (powerState == PowerReady || powerState == PowerStarting))
+  {
+    sendSafeStop();                           // sans effet pendant le démarrage
+    setPowerState(PowerStopping);
+  }
+}
+
+void updatePower()
+{
+  const uint32_t elapsed = millis() - powerStateMs;
+  if (powerState == PowerStarting && elapsed >= PuissanceDemarrageMs)
+  {
+    Wire.begin();
+    setPowerState(PowerReady);
+    sendSafeStop();
+    const byte proportional[] = { MODULE_PROPULSION, PROPULSION_SETPROPORTIONALMODE, proportionalLevel, END_OF_TRAME };
+    forwardCommand(proportional, sizeof(proportional));
+  }
+  else if (powerState == PowerStopping && elapsed >= PuissanceArretMs)
+  {
+    releaseI2c();
+    digitalWrite(PinRelaisPuissance, LOW);
+    setPowerState(PowerOff);
+  }
 }
 
 // Mélange le bruit des entrées analogiques libres (A4/A5 servent à l'I2C)
@@ -423,6 +530,7 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
     session.ready = true;
     noteFrame();
     reply(client, "AUTH,OK");
+    sendPowerState(client);
     return;
   }
 
@@ -439,7 +547,14 @@ void handleFrame(uint8_t client, const uint8_t* data, size_t length)
   if (parseCommand(payload, command, fieldCount))
   {
     pilotClient = client;
-    forwardCommand(command, fieldCount);
+    if (command[0] == MODULE_ALIMENTATION)
+      requestPower(command[1] == ALIMENTATION_MARCHE);
+    else
+    {
+      if (command[0] == MODULE_PROPULSION && command[1] == PROPULSION_SETPROPORTIONALMODE)
+        proportionalLevel = command[2];
+      forwardCommand(command, fieldCount);
+    }
     noteFrame();
   }
   else
@@ -586,10 +701,13 @@ void startWifi()
 
 void setup()
 {
+  digitalWrite(PinRelaisPuissance, LOW);      // puissance coupée avant toute autre chose
+  pinMode(PinRelaisPuissance, OUTPUT);
+  digitalWrite(PinRelaisPuissance, LOW);
   Serial.begin(115200);
   matrix.begin();
   updateMatrix();
-  Wire.begin();
+  // Le bus I2C n'est ouvert qu'une fois la puissance établie (updatePower).
   startWifi();
   httpServer.begin();
   webSocket.begin();
@@ -602,6 +720,8 @@ void setup()
 void loop()
 {
   webSocket.loop();
+  updatePower();
+  sendHeartbeat();
 
   // Chaque interrogation du serveur de pages coûte environ 5 ms (dialogue avec le
   // module Wi-Fi) : 10 fois par seconde suffisent, sauf pendant le chargement d'une

@@ -3,7 +3,8 @@
 Pilotage d'une maquette de la frégate anti-aérienne Cassard (D614) au 1/100.
 Le pilote utilise une application web sur iPhone ; le module central, un
 Arduino UNO R4 WiFi, sert cette application, vérifie chaque commande signée et
-la transmet par I2C aux cartes Nano de propulsion et de tourelle.
+la transmet par I2C au module actionneurs, un Arduino Mega 2560 qui gère
+propulsion, tourelle et radars.
 
 ## Plan du dépôt
 
@@ -12,8 +13,9 @@ docs/                      Toute la documentation (index : docs/README.md)
 web/                       Application web, embarquée dans le firmware du module central
 firmware/                  Sketches Arduino
   ModuleCentral/           UNO R4 WiFi : Wi-Fi, pages web, WebSocket signé, maître I2C
-  ModulePropulsion/        Nano, I2C 2 : deux moteurs et servo de barre
-  ModuleTourelle/          Nano, I2C 1 : servos d'azimut et d'élévation
+  ModuleActionneurs/       Mega 2560, I2C 1 à 3 : tourelle, propulsion, quatre radars
+  ModulePropulsion/        Ancien Nano, I2C 2, remplacé par ModuleActionneurs
+  ModuleTourelle/          Ancien Nano, I2C 1, remplacé par ModuleActionneurs
   Carte_Tourelle100mm/      Carte Tourelle 100 mm (Nano, 2 servos) : firmware de la carte, maître R4 de démonstration, test
   libraries/CassardControl/  Bibliothèque partagée (protocole, servos, moteurs, LED)
 materiel/Carte_Tourelle100mm/  Fabrication de la carte (Gerber, nomenclatures) et scripts de génération
@@ -27,9 +29,10 @@ Chaque sketch est dans un dossier du même nom que son fichier `.ino`.
 
 | Module | Rôle | Interface |
 | --- | --- | --- |
-| Central (UNO R4 WiFi) | Application web (port 80), WebSocket signé (port 81), validation et routage des trames, arrêt de sécurité sur perte de liaison | Wi-Fi, I2C maître |
-| Propulsion (Nano) | Deux moteurs continus et servo de direction | I2C esclave 2 |
-| Tourelle (Nano) | Servos d'azimut et d'élévation | I2C esclave 1 |
+| Central (UNO R4 WiFi) | Application web (port 80), WebSocket signé (port 81), validation et routage des trames, arrêt de sécurité sur perte de liaison, relais de puissance (D7) | Wi-Fi, I2C maître |
+| Actionneurs (Mega 2560) | Tourelle : servos d'azimut et d'élévation | I2C esclave 1 |
+| Actionneurs (Mega 2560) | Propulsion : deux moteurs continus et servo de direction | I2C esclave 2 |
+| Actionneurs (Mega 2560) | Radars : quatre moteurs pas à pas | I2C esclave 3 |
 
 ## Démarrage rapide
 
@@ -72,8 +75,7 @@ Relancer `generer-pages-web.py` après toute modification de `web/` : l'applicat
 est embarquée dans le firmware du central. Depuis la racine du dépôt :
 
 ```sh
-arduino-cli compile --fqbn arduino:avr:nano --libraries firmware/libraries firmware/ModulePropulsion
-arduino-cli compile --fqbn arduino:avr:nano --libraries firmware/libraries firmware/ModuleTourelle
+arduino-cli compile --fqbn arduino:avr:mega --libraries firmware/libraries firmware/ModuleActionneurs
 arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi --libraries firmware/libraries firmware/ModuleCentral
 ```
 

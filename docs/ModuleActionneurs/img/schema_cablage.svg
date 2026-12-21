@@ -1,0 +1,422 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1990" viewBox="0 0 1400 1990" font-family="Inter,DejaVu Sans"><rect width="1400" height="1990" fill="#fff"/>
+<text x="40" y="48" font-size="32" text-anchor="start" font-weight="700" fill="#1a1a1a">Cassard : schéma de câblage</text>
+<text x="40" y="80" font-size="22" text-anchor="start" font-weight="400" fill="#555">Les repères de même nom sont reliés entre eux.</text>
+<rect x="600" y="110" width="220" height="1390" rx="6" fill="#eef4ff" stroke="#333" stroke-width="2.5"/>
+<text x="710.0" y="142" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">Mega 2560 Pro</text>
+<text x="710.0" y="168" font-size="20" text-anchor="middle" font-weight="400" fill="#555">adresses I2C 1, 2, 3</text>
+<rect x="40" y="110" width="250" height="400" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="165.0" y="142" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">UNO R4 WiFi</text>
+<text x="165.0" y="168" font-size="20" text-anchor="middle" font-weight="400" fill="#555">maître I2C</text>
+<text x="278" y="207" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">VIN</text>
+<polyline points="290,200 304,200" fill="none" stroke="#e67700" stroke-width="3"/>
+<rect x="304" y="184" width="117" height="32" rx="16" fill="#8a5a00"/>
+<text x="362.5" y="207" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">12V perm.</text>
+<text x="278" y="247" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">GND</text>
+<polyline points="290,240 304,240" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="304" y="224" width="78" height="32" rx="16" fill="#222"/>
+<text x="343.0" y="247" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="278" y="287" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">5V</text>
+<polyline points="290,280 304,280" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="304" y="264" width="78" height="32" rx="16" fill="#1565c0"/>
+<text x="343.0" y="287" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">R4 5V</text>
+<text x="278" y="327" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">D7</text>
+<polyline points="290,320 304,320" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="304" y="304" width="78" height="32" rx="16" fill="#1565c0"/>
+<text x="343.0" y="327" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">R4 D7</text>
+<text x="278" y="407" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">SDA</text>
+<polyline points="290,400 425,400" fill="none" stroke="#1565c0" stroke-width="3"/>
+<polyline points="565,400 600,400" fill="none" stroke="#1565c0" stroke-width="3"/>
+<text x="612" y="407" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">20</text>
+<text x="652" y="407" font-size="20" text-anchor="start" font-weight="400" fill="#444">SDA</text>
+<text x="278" y="447" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">SCL</text>
+<polyline points="290,440 425,440" fill="none" stroke="#1565c0" stroke-width="3"/>
+<polyline points="565,440 600,440" fill="none" stroke="#1565c0" stroke-width="3"/>
+<text x="612" y="447" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">21</text>
+<text x="652" y="447" font-size="20" text-anchor="start" font-weight="400" fill="#444">SCL</text>
+<rect x="425" y="110" width="140" height="400" rx="6" fill="#fffdf2" stroke="#333" stroke-width="2.5"/>
+<text x="495.0" y="142" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">Bornier</text>
+<text x="495.0" y="168" font-size="20" text-anchor="middle" font-weight="400" fill="#555">I2C</text>
+<rect x="456.0" y="189" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="495.0" y="212" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<polyline points="495,221 495,236" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="465,236 525,236" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="465,236 465,256" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="456" y="256" width="18" height="46" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<polyline points="465,302 465,400" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="525,236 525,256" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="516" y="256" width="18" height="46" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<polyline points="525,302 525,440" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="425,400 565,400" fill="none" stroke="#1565c0" stroke-width="3"/>
+<polyline points="425,440 565,440" fill="none" stroke="#1565c0" stroke-width="3"/>
+<circle cx="465" cy="400" r="6" fill="#1565c0"/>
+<circle cx="525" cy="440" r="6" fill="#1565c0"/>
+<text x="495" y="467" font-size="18" text-anchor="middle" font-weight="600" fill="#1a1a1a">2 × 4,7 kΩ</text>
+<rect x="456.0" y="474" width="78" height="32" rx="16" fill="#222"/>
+<text x="495.0" y="497" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="441,510 441,530" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="430" y="530" width="22" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="441" y="550" font-size="18" text-anchor="middle" font-weight="700" fill="#1a1a1a">1</text>
+<polyline points="468,510 468,530" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="457" y="530" width="22" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="468" y="550" font-size="18" text-anchor="middle" font-weight="700" fill="#1a1a1a">2</text>
+<polyline points="495,510 495,530" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="484" y="530" width="22" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="495" y="550" font-size="18" text-anchor="middle" font-weight="700" fill="#1a1a1a">3</text>
+<polyline points="522,510 522,530" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="511" y="530" width="22" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="522" y="550" font-size="18" text-anchor="middle" font-weight="700" fill="#1a1a1a">4</text>
+<polyline points="549,510 549,530" fill="none" stroke="#1565c0" stroke-width="3"/>
+<rect x="538" y="530" width="22" height="26" rx="3" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="549" y="550" font-size="18" text-anchor="middle" font-weight="700" fill="#1a1a1a">5</text>
+<text x="415" y="548" font-size="20" text-anchor="end" font-weight="700" fill="#1a1a1a">5 extensions :</text>
+<text x="415" y="574" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">GND, +5V, SDA, SCL</text>
+<text x="40" y="540" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a"></text>
+<text x="612" y="597" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">5V</text>
+<text x="652" y="597" font-size="20" text-anchor="start" font-weight="400" fill="#444"></text>
+<polyline points="580,590 600,590" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="502" y="574" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="541.0" y="597" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<text x="612" y="637" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">GND</text>
+<text x="652" y="637" font-size="20" text-anchor="start" font-weight="400" fill="#444"></text>
+<polyline points="580,630 600,630" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="502" y="614" width="78" height="32" rx="16" fill="#222"/>
+<text x="541.0" y="637" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<g transform="translate(0 130)"><rect x="40" y="510" width="330" height="430" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="205.0" y="542" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">Module double pont en H</text>
+<text x="205.0" y="568" font-size="20" text-anchor="middle" font-weight="400" fill="#555">connecteur P2 (à droite)</text>
+<text x="358" y="607" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">+5V</text>
+<text x="358" y="647" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">DIR1</text>
+<polyline points="370,640 600,640" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<text x="612" y="647" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">40</text>
+<text x="652" y="647" font-size="20" text-anchor="start" font-weight="400" fill="#444">DIR1</text>
+<text x="358" y="687" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">PWM1</text>
+<polyline points="370,680 600,680" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<text x="612" y="687" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">6</text>
+<text x="652" y="687" font-size="20" text-anchor="start" font-weight="400" fill="#444">PWM1</text>
+<text x="358" y="727" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">DIR2</text>
+<polyline points="370,720 600,720" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<text x="612" y="727" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">41</text>
+<text x="652" y="727" font-size="20" text-anchor="start" font-weight="400" fill="#444">DIR2</text>
+<text x="358" y="767" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">PWM2</text>
+<polyline points="370,760 600,760" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<text x="612" y="767" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">7</text>
+<text x="652" y="767" font-size="20" text-anchor="start" font-weight="400" fill="#444">PWM2</text>
+<text x="358" y="807" font-size="22" text-anchor="end" font-weight="600" fill="#1a1a1a">GND</text>
+<polyline points="370,600 395,600" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="395" y="584" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="434.0" y="607" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<polyline points="370,800 395,800" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="395" y="784" width="78" height="32" rx="16" fill="#222"/>
+<text x="434.0" y="807" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<circle cx="500" cy="680" r="6" fill="#7b1fa2"/>
+<polyline points="500,680 500,826" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="491" y="826" width="18" height="46" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<polyline points="500,872 500,896" fill="none" stroke="#333" stroke-width="3"/>
+<circle cx="550" cy="760" r="6" fill="#7b1fa2"/>
+<polyline points="550,760 550,826" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="541" y="826" width="18" height="46" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<polyline points="550,872 550,896" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="500,896 550,896" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="525,896 525,910" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="486" y="910" width="78" height="32" rx="16" fill="#222"/>
+<text x="525.0" y="933" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="484" y="858" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">2 × 10 kΩ</text>
+<text x="70" y="925" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">+</text>
+<text x="120" y="925" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">M1</text>
+<text x="170" y="925" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">M1</text>
+<text x="240" y="925" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">M2</text>
+<text x="290" y="925" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">M2</text>
+<text x="340" y="925" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">−</text>
+<polyline points="70,940 70,1078" fill="none" stroke="#e67700" stroke-width="3"/>
+<rect x="31" y="1078" width="128" height="32" rx="16" fill="#e67700"/>
+<text x="95.0" y="1101" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">12V relais</text>
+<polyline points="340,940 340,1078" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="301" y="1078" width="78" height="32" rx="16" fill="#222"/>
+<text x="340.0" y="1101" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="120,940 120,990" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<polyline points="170,940 170,990" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<circle cx="145" cy="1010" r="36" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="145" y="1018" font-size="26" text-anchor="middle" font-weight="700" fill="#1a1a1a">M</text>
+<text x="145" y="1074" font-size="20" text-anchor="middle" font-weight="400" fill="#1a1a1a">Gauche</text>
+<polyline points="240,940 240,990" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<polyline points="290,940 290,990" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<circle cx="265" cy="1010" r="36" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="265" y="1018" font-size="26" text-anchor="middle" font-weight="700" fill="#1a1a1a">M</text>
+<text x="265" y="1074" font-size="20" text-anchor="middle" font-weight="400" fill="#1a1a1a">Droit</text>
+<rect x="40" y="1135" width="230" height="74" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="54" y="1180" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Servo de barre</text>
+<polyline points="270,1150 290,1150" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="290" y="1134" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="329.0" y="1157" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<polyline points="270,1194 290,1194" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="290" y="1178" width="78" height="32" rx="16" fill="#222"/>
+<text x="329.0" y="1201" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="270,1172 286,1172" fill="none" stroke="#00838f" stroke-width="3"/>
+<polyline points="372,1172 600,1172" fill="none" stroke="#00838f" stroke-width="3"/>
+<polyline points="286,1172 372,1172" fill="none" stroke="#00838f" stroke-width="3"/>
+<text x="612" y="1179" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">9</text>
+<text x="652" y="1179" font-size="20" text-anchor="start" font-weight="400" fill="#444">barre</text>
+<rect x="40" y="1221" width="230" height="74" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="54" y="1266" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Servo azimut</text>
+<polyline points="270,1236 290,1236" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="290" y="1220" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="329.0" y="1243" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<polyline points="270,1280 290,1280" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="290" y="1264" width="78" height="32" rx="16" fill="#222"/>
+<text x="329.0" y="1287" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="270,1258 286,1258" fill="none" stroke="#00838f" stroke-width="3"/>
+<polyline points="372,1258 600,1258" fill="none" stroke="#00838f" stroke-width="3"/>
+<polyline points="286,1258 372,1258" fill="none" stroke="#00838f" stroke-width="3"/>
+<text x="612" y="1265" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">10</text>
+<text x="652" y="1265" font-size="20" text-anchor="start" font-weight="400" fill="#444">azimut</text>
+<rect x="40" y="1307" width="230" height="74" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="54" y="1352" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">Servo élévation</text>
+<polyline points="270,1322 290,1322" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="290" y="1306" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="329.0" y="1329" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<polyline points="270,1366 290,1366" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="290" y="1350" width="78" height="32" rx="16" fill="#222"/>
+<text x="329.0" y="1373" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="270,1344 286,1344" fill="none" stroke="#00838f" stroke-width="3"/>
+<polyline points="372,1344 600,1344" fill="none" stroke="#00838f" stroke-width="3"/>
+<polyline points="286,1344 372,1344" fill="none" stroke="#00838f" stroke-width="3"/>
+<text x="612" y="1351" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">11</text>
+<text x="652" y="1351" font-size="20" text-anchor="start" font-weight="400" fill="#444">élévation</text></g>
+<rect x="930" y="110" width="190" height="300" rx="6" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1025" y="142" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">ULN2003 n° 1</text>
+<text x="808" y="201" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">22</text>
+<polyline points="820,194 930,194" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="201" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN1</text>
+<text x="1108" y="201" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Bleu</text>
+<polyline points="1120,194 1210,194" fill="none" stroke="#1e6fd9" stroke-width="4"/>
+<text x="808" y="237" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">23</text>
+<polyline points="820,230 930,230" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="237" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN2</text>
+<text x="1108" y="237" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rose</text>
+<polyline points="1120,230 1210,230" fill="none" stroke="#ec7fae" stroke-width="4"/>
+<text x="808" y="273" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">24</text>
+<polyline points="820,266 930,266" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="273" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN3</text>
+<text x="1108" y="273" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Jaune</text>
+<polyline points="1120,266 1210,266" fill="none" stroke="#e0b400" stroke-width="4"/>
+<text x="808" y="309" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">25</text>
+<polyline points="820,302 930,302" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="309" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN4</text>
+<text x="1108" y="309" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Orange</text>
+<polyline points="1120,302 1210,302" fill="none" stroke="#f07818" stroke-width="4"/>
+<text x="1108" y="345" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rouge</text>
+<polyline points="1120,338 1210,338" fill="none" stroke="#d32f2f" stroke-width="4"/>
+<polyline points="910,338 930,338" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="832" y="322" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="871.0" y="345" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<text x="942" y="345" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">+</text>
+<polyline points="910,378 930,378" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="832" y="362" width="78" height="32" rx="16" fill="#222"/>
+<text x="871.0" y="385" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="942" y="385" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">−</text>
+<rect x="1210" y="174" width="160" height="184" rx="6" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="1290" cy="242" r="34" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1290" y="250" font-size="26" text-anchor="middle" font-weight="700" fill="#1a1a1a">M</text>
+<text x="1290" y="308" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">24BYJ48S</text>
+<text x="1290" y="336" font-size="20" text-anchor="middle" font-weight="400" fill="#555">5 V, 25 Ω</text>
+<text x="1370" y="394" font-size="20" text-anchor="end" font-weight="700" fill="#1a1a1a">Radar 1, principal</text>
+<rect x="930" y="428" width="190" height="300" rx="6" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1025" y="460" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">ULN2003 n° 2</text>
+<text x="808" y="519" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">26</text>
+<polyline points="820,512 930,512" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="519" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN1</text>
+<text x="1108" y="519" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Bleu</text>
+<polyline points="1120,512 1210,512" fill="none" stroke="#1e6fd9" stroke-width="4"/>
+<text x="808" y="555" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">27</text>
+<polyline points="820,548 930,548" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="555" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN2</text>
+<text x="1108" y="555" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rose</text>
+<polyline points="1120,548 1210,548" fill="none" stroke="#ec7fae" stroke-width="4"/>
+<text x="808" y="591" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">28</text>
+<polyline points="820,584 930,584" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="591" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN3</text>
+<text x="1108" y="591" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Jaune</text>
+<polyline points="1120,584 1210,584" fill="none" stroke="#e0b400" stroke-width="4"/>
+<text x="808" y="627" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">29</text>
+<polyline points="820,620 930,620" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="627" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN4</text>
+<text x="1108" y="627" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Orange</text>
+<polyline points="1120,620 1210,620" fill="none" stroke="#f07818" stroke-width="4"/>
+<text x="1108" y="663" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rouge</text>
+<polyline points="1120,656 1210,656" fill="none" stroke="#d32f2f" stroke-width="4"/>
+<polyline points="910,656 930,656" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="832" y="640" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="871.0" y="663" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<text x="942" y="663" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">+</text>
+<polyline points="910,696 930,696" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="832" y="680" width="78" height="32" rx="16" fill="#222"/>
+<text x="871.0" y="703" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="942" y="703" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">−</text>
+<rect x="1210" y="492" width="160" height="184" rx="6" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="1290" cy="560" r="34" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1290" y="568" font-size="26" text-anchor="middle" font-weight="700" fill="#1a1a1a">M</text>
+<text x="1290" y="626" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">24BYJ48S</text>
+<text x="1290" y="654" font-size="20" text-anchor="middle" font-weight="400" fill="#555">5 V, 25 Ω</text>
+<text x="1370" y="712" font-size="20" text-anchor="end" font-weight="700" fill="#1a1a1a">Radar 2, Thales</text>
+<rect x="930" y="746" width="190" height="300" rx="6" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1025" y="778" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">ULN2003 n° 3</text>
+<text x="808" y="837" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">30</text>
+<polyline points="820,830 930,830" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="837" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN1</text>
+<text x="1108" y="837" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Bleu</text>
+<polyline points="1120,830 1210,830" fill="none" stroke="#1e6fd9" stroke-width="4"/>
+<text x="808" y="873" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">31</text>
+<polyline points="820,866 930,866" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="873" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN2</text>
+<text x="1108" y="873" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rose</text>
+<polyline points="1120,866 1210,866" fill="none" stroke="#ec7fae" stroke-width="4"/>
+<text x="808" y="909" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">32</text>
+<polyline points="820,902 930,902" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="909" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN3</text>
+<text x="1108" y="909" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Jaune</text>
+<polyline points="1120,902 1210,902" fill="none" stroke="#e0b400" stroke-width="4"/>
+<text x="808" y="945" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">33</text>
+<polyline points="820,938 930,938" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="945" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN4</text>
+<text x="1108" y="945" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Orange</text>
+<polyline points="1120,938 1210,938" fill="none" stroke="#f07818" stroke-width="4"/>
+<text x="1108" y="981" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rouge</text>
+<polyline points="1120,974 1210,974" fill="none" stroke="#d32f2f" stroke-width="4"/>
+<polyline points="910,974 930,974" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="832" y="958" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="871.0" y="981" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<text x="942" y="981" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">+</text>
+<polyline points="910,1014 930,1014" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="832" y="998" width="78" height="32" rx="16" fill="#222"/>
+<text x="871.0" y="1021" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="942" y="1021" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">−</text>
+<rect x="1210" y="810" width="160" height="184" rx="6" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="1290" cy="878" r="34" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1290" y="886" font-size="26" text-anchor="middle" font-weight="700" fill="#1a1a1a">M</text>
+<text x="1290" y="944" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">24BYJ48S</text>
+<text x="1290" y="972" font-size="20" text-anchor="middle" font-weight="400" fill="#555">5 V, 25 Ω</text>
+<text x="1370" y="1030" font-size="20" text-anchor="end" font-weight="700" fill="#1a1a1a">Radar 3, mini radar 1</text>
+<rect x="930" y="1064" width="190" height="300" rx="6" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1025" y="1096" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">ULN2003 n° 4</text>
+<text x="808" y="1155" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">34</text>
+<polyline points="820,1148 930,1148" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="1155" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN1</text>
+<text x="1108" y="1155" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Bleu</text>
+<polyline points="1120,1148 1210,1148" fill="none" stroke="#1e6fd9" stroke-width="4"/>
+<text x="808" y="1191" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">35</text>
+<polyline points="820,1184 930,1184" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="1191" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN2</text>
+<text x="1108" y="1191" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rose</text>
+<polyline points="1120,1184 1210,1184" fill="none" stroke="#ec7fae" stroke-width="4"/>
+<text x="808" y="1227" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">36</text>
+<polyline points="820,1220 930,1220" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="1227" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN3</text>
+<text x="1108" y="1227" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Jaune</text>
+<polyline points="1120,1220 1210,1220" fill="none" stroke="#e0b400" stroke-width="4"/>
+<text x="808" y="1263" font-size="22" text-anchor="end" font-weight="700" fill="#1a1a1a">37</text>
+<polyline points="820,1256 930,1256" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<text x="942" y="1263" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">IN4</text>
+<text x="1108" y="1263" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Orange</text>
+<polyline points="1120,1256 1210,1256" fill="none" stroke="#f07818" stroke-width="4"/>
+<text x="1108" y="1299" font-size="20" text-anchor="end" font-weight="400" fill="#1a1a1a">Rouge</text>
+<polyline points="1120,1292 1210,1292" fill="none" stroke="#d32f2f" stroke-width="4"/>
+<polyline points="910,1292 930,1292" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="832" y="1276" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="871.0" y="1299" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<text x="942" y="1299" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">+</text>
+<polyline points="910,1332 930,1332" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="832" y="1316" width="78" height="32" rx="16" fill="#222"/>
+<text x="871.0" y="1339" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="942" y="1339" font-size="22" text-anchor="start" font-weight="700" fill="#1a1a1a">−</text>
+<rect x="1210" y="1128" width="160" height="184" rx="6" fill="#fff" stroke="#333" stroke-width="2.5"/><circle cx="1290" cy="1196" r="34" fill="#f3faf3" stroke="#333" stroke-width="2.5"/>
+<text x="1290" y="1204" font-size="26" text-anchor="middle" font-weight="700" fill="#1a1a1a">M</text>
+<text x="1290" y="1262" font-size="22" text-anchor="middle" font-weight="700" fill="#1a1a1a">24BYJ48S</text>
+<text x="1290" y="1290" font-size="20" text-anchor="middle" font-weight="400" fill="#555">5 V, 25 Ω</text>
+<text x="1370" y="1348" font-size="20" text-anchor="end" font-weight="700" fill="#1a1a1a">Radar 4, mini radar 2</text>
+<line x1="40" y1="1530" x2="1360" y2="1530" stroke="#bbb" stroke-width="2"/>
+<text x="40" y="1568" font-size="26" text-anchor="start" font-weight="700" fill="#1a1a1a">Alimentation et relais de puissance</text>
+<rect x="40" y="1600" width="150" height="190" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="115.0" y="1632" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">Batterie</text>
+<text x="115.0" y="1658" font-size="20" text-anchor="middle" font-weight="400" fill="#555">12 V</text>
+<text x="178" y="1698" font-size="26" text-anchor="end" font-weight="700" fill="#1a1a1a">+</text>
+<text x="178" y="1768" font-size="26" text-anchor="end" font-weight="700" fill="#1a1a1a">−</text>
+<polyline points="190,1690 225,1690" fill="none" stroke="#e67700" stroke-width="3"/>
+<rect x="225" y="1677" width="70" height="26" fill="#fff" stroke="#333" stroke-width="2.5"/><line x1="225" y1="1690" x2="295" y2="1690" stroke="#333" stroke-width="2"/>
+<text x="260" y="1666" font-size="20" text-anchor="middle" font-weight="600" fill="#1a1a1a">15 A</text>
+<polyline points="295,1690 420,1690" fill="none" stroke="#e67700" stroke-width="3"/>
+<circle cx="355" cy="1690" r="6" fill="#e67700"/>
+<polyline points="355,1690 355,1636" fill="none" stroke="#e67700" stroke-width="3"/>
+<rect x="296.5" y="1604" width="117" height="32" rx="16" fill="#8a5a00"/>
+<text x="355.0" y="1627" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">12V perm.</text>
+<rect x="420" y="1600" width="210" height="130" rx="6" fill="#fffdf2" stroke="#333" stroke-width="2.5"/>
+<text x="525.0" y="1632" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">Module relais</text>
+<text x="432" y="1697" font-size="20" text-anchor="start" font-weight="600" fill="#1a1a1a">COM</text>
+<text x="618" y="1697" font-size="20" text-anchor="end" font-weight="600" fill="#1a1a1a">NO</text>
+<polyline points="484,1690 505,1690" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="505,1690 562,1666" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="565,1690 580,1690" fill="none" stroke="#333" stroke-width="3"/>
+<circle cx="505" cy="1690" r="6" fill="#333"/>
+<circle cx="565" cy="1690" r="6" fill="#333"/>
+<polyline points="440,1730 440,1830" fill="none" stroke="#1565c0" stroke-width="3"/>
+<text x="446" y="1752" font-size="18" text-anchor="start" font-weight="600" fill="#1a1a1a">VCC</text>
+<rect x="401.0" y="1830" width="78" height="32" rx="16" fill="#1565c0"/>
+<text x="440.0" y="1853" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">R4 5V</text>
+<polyline points="525,1730 525,1830" fill="none" stroke="#222" stroke-width="3"/>
+<text x="531" y="1752" font-size="18" text-anchor="start" font-weight="600" fill="#1a1a1a">GND</text>
+<rect x="486.0" y="1830" width="78" height="32" rx="16" fill="#222"/>
+<text x="525.0" y="1853" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="610,1730 610,1830" fill="none" stroke="#1565c0" stroke-width="3"/>
+<text x="616" y="1752" font-size="18" text-anchor="start" font-weight="600" fill="#1a1a1a">IN</text>
+<rect x="571.0" y="1830" width="78" height="32" rx="16" fill="#1565c0"/>
+<text x="610.0" y="1853" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">R4 D7</text>
+<circle cx="610" cy="1775" r="6" fill="#1565c0"/>
+<polyline points="610,1775 660,1775" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="660" y="1766" width="46" height="18" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<polyline points="706,1775 720,1775" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="720" y="1759" width="78" height="32" rx="16" fill="#222"/>
+<text x="759.0" y="1782" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<text x="683" y="1812" font-size="20" text-anchor="middle" font-weight="400" fill="#1a1a1a">10 kΩ</text>
+<polyline points="630,1690 760,1690" fill="none" stroke="#e67700" stroke-width="3"/>
+<circle cx="705" cy="1690" r="6" fill="#e67700"/>
+<polyline points="705,1690 705,1636" fill="none" stroke="#e67700" stroke-width="3"/>
+<rect x="641.0" y="1604" width="128" height="32" rx="16" fill="#e67700"/>
+<text x="705.0" y="1627" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">12V relais</text>
+<rect x="760" y="1677" width="70" height="26" fill="#fff" stroke="#333" stroke-width="2.5"/><line x1="760" y1="1690" x2="830" y2="1690" stroke="#333" stroke-width="2"/>
+<text x="795" y="1666" font-size="20" text-anchor="middle" font-weight="600" fill="#1a1a1a">5 A</text>
+<polyline points="830,1690 900,1690" fill="none" stroke="#e67700" stroke-width="3"/>
+<rect x="900" y="1600" width="200" height="190" rx="6" fill="#f5f8fc" stroke="#333" stroke-width="2.5"/>
+<text x="1000.0" y="1632" font-size="24" text-anchor="middle" font-weight="700" fill="#1a1a1a">Convertisseur</text>
+<text x="1000.0" y="1658" font-size="20" text-anchor="middle" font-weight="400" fill="#555">12 V → 5 V, 8 A</text>
+<polyline points="860,1760 900,1760" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="821.0" y="1774" width="78" height="32" rx="16" fill="#222"/>
+<text x="860.0" y="1797" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="860,1760 860,1774" fill="none" stroke="#222" stroke-width="3"/>
+<polyline points="190,1760 225,1760" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="225" y="1744" width="78" height="32" rx="16" fill="#222"/>
+<text x="264.0" y="1767" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<polyline points="1100,1690 1270,1690" fill="none" stroke="#d32f2f" stroke-width="3"/>
+<rect x="1270" y="1674" width="78" height="32" rx="16" fill="#d32f2f"/>
+<text x="1309.0" y="1697" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">+5V</text>
+<polyline points="1100,1760 1270,1760" fill="none" stroke="#222" stroke-width="3"/>
+<rect x="1270" y="1744" width="78" height="32" rx="16" fill="#222"/>
+<text x="1309.0" y="1767" font-size="20" text-anchor="middle" font-weight="700" fill="#fff">GND</text>
+<circle cx="1185" cy="1690" r="6" fill="#d32f2f"/>
+<circle cx="1185" cy="1760" r="6" fill="#222"/>
+<polyline points="1185,1690 1185,1720" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="1185,1730 1185,1760" fill="none" stroke="#333" stroke-width="3"/>
+<polyline points="1167,1720 1203,1720" fill="none" stroke="#333" stroke-width="4"/>
+<polyline points="1167,1730 1203,1730" fill="none" stroke="#333" stroke-width="4"/>
+<text x="1185" y="1668" font-size="20" text-anchor="middle" font-weight="400" fill="#1a1a1a">1000 µF</text>
+<polyline points="40,1910 80,1910" fill="none" stroke="#e67700" stroke-width="6"/>
+<text x="90" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">12 V</text>
+<polyline points="188,1910 228,1910" fill="none" stroke="#d32f2f" stroke-width="6"/>
+<text x="238" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">5 V</text>
+<polyline points="324,1910 364,1910" fill="none" stroke="#222" stroke-width="6"/>
+<text x="374" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">Masse</text>
+<polyline points="484,1910 524,1910" fill="none" stroke="#1565c0" stroke-width="6"/>
+<text x="534" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">I2C et commande</text>
+<polyline points="764,1910 804,1910" fill="none" stroke="#7b1fa2" stroke-width="6"/>
+<text x="814" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">Propulsion</text>
+<polyline points="984,1910 1024,1910" fill="none" stroke="#00838f" stroke-width="6"/>
+<text x="1034" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">Servos</text>
+<polyline points="1156,1910 1196,1910" fill="none" stroke="#2e7d32" stroke-width="6"/>
+<text x="1206" y="1917" font-size="20" text-anchor="start" font-weight="400" fill="#1a1a1a">Radars</text>
+<text x="40" y="1960" font-size="20" text-anchor="start" font-weight="400" fill="#555">Facultatif, non dessiné : LED d’état sur 42 à 45 (330 Ω vers GND). M1 : moteur gauche (MOTOR1). M2 : droit (MOTOR2).</text>
+</svg>

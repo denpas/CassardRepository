@@ -152,7 +152,48 @@ NAMES = {12: "marche avant", 13: "marche arrière", 14: "arrêt moteur", 15: "ba
          16: "barre à bâbord", 17: "barre au centre", 18: "réactivité", 4: "position tourelle"}
 
 
+# Relais de puissance (firmware : PinRelaisPuissance). 0 coupée, 1 démarrage, 2 prête, 3 arrêt.
+POWER_START, POWER_STOP = 2.5, 0.3
+power = {"state": 0, "level": 0}
+
+
+def set_power(state):
+    power["state"] = state
+    serial("Puissance : " + ("coupee", "demarrage", "prete", "arret en cours")[state])
+    for c, session in list(sessions.items()):
+        if session["ready"] and c in clients:
+            clients[c].send(f"POWER,{state}")
+
+
+def power_step(expected):
+    with lock:
+        if power["state"] != expected:
+            return
+        if expected == 1:
+            set_power(2)
+            safe_stop("mise sous tension")
+            i2c_send([2, 18, power["level"], 255], "mise sous tension")
+        else:
+            set_power(0)
+            nanos[1].__init__()
+            nanos[2].__init__()
+            for nano in nanos.values():
+                nano.publish()
+
+
+def request_power(on):
+    if on and power["state"] == 0:
+        set_power(1)
+        threading.Timer(POWER_START, power_step, [1]).start()
+    elif not on and power["state"] in (1, 2):
+        safe_stop("coupure de la puissance")
+        set_power(3)
+        threading.Timer(POWER_STOP, power_step, [3]).start()
+
+
 def i2c_send(frame, reason=""):
+    if power["state"] != 2 or frame[0] not in nanos:
+        return      # bus non alimenté, ou radars (non simulés)
     emit(t="i2c", addr=frame[0], bytes=frame, label=NAMES.get(frame[1], "?"), reason=reason)
     nanos[frame[0]].process(frame)
 
@@ -185,7 +226,8 @@ def publish_wifi():
 clients = {}
 next_id = [0]
 LIMITS = {(1, 4): (5, (180, 80)), (2, 12): (4, (100,)), (2, 13): (4, (100,)), (2, 14): (3, ()),
-          (2, 15): (4, (90,)), (2, 16): (4, (90,)), (2, 17): (3, ()), (2, 18): (4, (5,))}
+          (2, 15): (4, (90,)), (2, 16): (4, (90,)), (2, 17): (3, ()), (2, 18): (4, (5,)),
+          (3, 20): (5, (4, 60)), (3, 21): (5, (4, 60)), (3, 22): (4, (4,)), (4, 30): (3, ()), (4, 31): (3, ())}
 
 
 def publish_master():
@@ -251,14 +293,20 @@ def handle_frame(client, text):
         session["ready"] = True
         publish_master()
         received(True)
-        return clients[client].send("AUTH,OK")
+        clients[client].send("AUTH,OK")
+        return clients[client].send(f"POWER,{power['state']}")
     if not session["ready"]:   # un PING validé est nécessaire avant toute autre commande
         received(False)
         return clients[client].send("AUTH,ERR")
     fields = parse_command(payload)
     if fields:
         master["pilot"] = client
-        i2c_send(fields)
+        if fields[0] == 4:
+            request_power(fields[1] == 30)
+        else:
+            if fields[:2] == [2, 18]:
+                power["level"] = fields[2]
+            i2c_send(fields)
     publish_master()
     received(bool(fields))   # signée mais invalide : erreur, comme le firmware
 

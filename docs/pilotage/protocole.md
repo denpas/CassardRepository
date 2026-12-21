@@ -44,12 +44,36 @@ Les trames supportees sont:
 | Propulsion / 2 | 17 | Recentrer la direction | aucun | 3 octets |
 | Propulsion / 2 | 18 | Regler le mode proportionnel | niveau 0-5 | 4 octets |
 
+| Radars / 3 | 20 | Tourner a droite | radar 1-4 (0 = tous), vitesse 0-60 tr/min | 5 octets |
+| Radars / 3 | 21 | Tourner a gauche | radar 1-4 (0 = tous), vitesse 0-60 tr/min | 5 octets |
+| Radars / 3 | 22 | Arreter | radar 1-4 (0 = tous) | 4 octets |
+
+| Alimentation / 4 | 30 | Fermer le relais de puissance | aucun | non emis |
+| Alimentation / 4 | 31 | Couper la puissance | aucun | non emis |
+
+Les commandes du module 4 sont executees par le central lui-meme (relais sur D7). Il
+annonce l'etat a chaque poste valide par `POWER,<etat>` : 0 coupee, 1 demarrage
+(2,5 s), 2 prete, 3 arret en cours. Tant que l'etat n'est pas 2, aucune trame n'est
+emise sur l'I2C. A la coupure, les moteurs sont arretes 0,3 s avant l'ouverture du
+relais. La perte de liaison du pilote arrete les moteurs sans ouvrir le relais.
+
+Radars : 1 = radar principal, 2 = Thales, 3 = mini radar 1, 4 = mini radar 2. La
+vitesse est bornee par le reglage `vitesseMax` de chaque radar (`Broches.h`).
+
+Le central emet en plus, toutes les 250 ms, un battement `2,19,255` : sans
+battement pendant 2 s, le module actionneurs arrete les moteurs et recentre la
+barre. Cette commande est refusee si elle vient de l'interface.
+
+Les trois adresses sont servies par un seul Arduino Mega 2560, qui repond aussi a
+l'adresse 0. Les cartes d'extension utilisent une adresse a partir de `0x08`.
+
 Exemples de trames (avant signature):
 
 ```text
 1,4,120,25,255\r\n
 2,12,60,255\r\n
 2,14,255\r\n
+3,20,2,15,255\r\n
 ```
 
 Le central choisit l'adresse I2C selon le module, contrairement a l'ancien

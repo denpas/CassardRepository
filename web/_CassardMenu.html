@@ -20,6 +20,15 @@
 			<h1 class="page-heading">Tableau de bord</h1>
 			<p class="page-intro">Accédez rapidement aux systèmes du Cassard et à leurs outils de supervision.</p>
 
+			<section class="power-panel" id="power-panel" aria-label="Alimentation de puissance">
+				<span class="power-lamp" aria-hidden="true"></span>
+				<div class="power-text">
+					<h2>Alimentation de puissance</h2>
+					<p id="power-state" role="status">Connexion au navire…</p>
+				</div>
+				<button class="app-button" type="button" id="power-button" disabled>Démarrer</button>
+			</section>
+
 			<section class="module-grid" aria-label="Modules de pilotage">
 				<a class="module-card" href="_CassardPropulsion.html">
 					<span class="module-index">01 / NAVIGATION</span>
@@ -43,5 +52,37 @@
 			<footer class="page-footer">CASSARD · Interface locale de pilotage</footer>
 		</main>
 
+		<script>
+			// Relais de puissance du navire : l'écran affiche toujours l'état annoncé par le
+			// module central, jamais l'état supposé après un appui.
+			var POWER_STATES = {
+				0: { text: "Coupée. Les moteurs, les servos et les radars ne sont pas alimentés.", button: "Démarrer", enabled: true },
+				1: { text: "Démarrage en cours…", button: "Couper", enabled: true },
+				2: { text: "En service. Les équipements sont prêts.", button: "Couper", enabled: true },
+				3: { text: "Arrêt des moteurs, puis coupure…", button: "Couper", enabled: false }
+			};
+			var power = null;
+			var powerButton = document.getElementById("power-button");
+
+			function showPower(value)
+			{
+				var state = POWER_STATES[value];
+				power = state ? value : null;
+				document.getElementById("power-panel").setAttribute("data-power", state ? value : "");
+				document.getElementById("power-state").textContent = state ? state.text : "Connexion au navire…";
+				powerButton.textContent = state ? state.button : "Démarrer";
+				powerButton.disabled = !state || !state.enabled;
+			}
+
+			var ws = CassardLink.open();
+			ws.onpower = showPower;
+			powerButton.addEventListener("click", function()
+			{
+				if(power !== null)
+				{
+					ws.send(power === 0 ? "4,30,255" : "4,31,255");
+				}
+			});
+		</script>
 	</body>
 </html>

@@ -5,6 +5,47 @@
 Ces affectations sont celles des firmwares actuels; verifier le brochage et les
 drivers de puissance reels avant de brancher les actionneurs.
 
+### Module actionneurs (Arduino Mega 2560)
+
+Remplace les deux Nano. Brochage dans `firmware/ModuleActionneurs/Broches.h`.
+
+| Signal | Broche Mega | Vers |
+| --- | ---: | --- |
+| SDA / SCL | 20 / 21 | SDA / SCL du R4 WiFi (en-tete 5 V, pas le Qwiic) |
+| Moteur gauche PWM / sens | 6 / 40 | module pont en H, P2 : PWM1 / DIR1 |
+| Moteur droit PWM / sens | 7 / 41 | module pont en H, P2 : PWM2 / DIR2 |
+| Servo de barre | 9 | signal du servo |
+| Servo azimut / elevation | 10 / 11 | signaux des servos de la tourelle |
+| Radar 1 (principal) | 22 a 25 | ULN2003 n° 1, IN1 a IN4 |
+| Radar 2 (Thales) | 26 a 29 | ULN2003 n° 2, IN1 a IN4 |
+| Radar 3 (mini radar 1) | 30 a 33 | ULN2003 n° 3, IN1 a IN4 |
+| Radar 4 (mini radar 2) | 34 a 37 | ULN2003 n° 4, IN1 a IN4 |
+| LED propulsion confirmation / erreur | 42 / 43 | facultatives, 330 ohms en serie |
+| LED tourelle confirmation / erreur | 44 / 45 | facultatives, 330 ohms en serie |
+
+Le module double pont en H (3-36 V) recoit aussi +5V et GND sur P2 : ce +5V est une
+entree, qui alimente sa logique. Placer 10 kohms entre chaque PWM et la masse. Les
+moteurs 24BYJ48S (5 V, 25 ohms), les servos et la broche 5V du Mega sont alimentes par
+un convertisseur 5 V / 8 A ; le R4 WiFi l'est par sa prise ou VIN en 12 V. Toutes les
+masses sont communes. La Carte_Propulsion a base de Nano n'est pas utilisee.
+
+Relais de puissance : module 5 V / 30 A regle en declenchement a l'etat haut. VCC et GND
+viennent du 5V et du GND du R4, IN de sa broche D7 (10 kohms entre D7 et GND). Le contact
+COM / NO est en serie sur le +12 V, apres le fusible de 15 A : le R4 est branche avant, le
+module de puissance et le convertisseur apres. Au demarrage du R4, le relais est ouvert ;
+il se ferme depuis le tableau de bord de l'application.
+
+Bornier I2C : arrivee du R4 (GND, SDA, SCL, sans son 5V), depart vers le Mega, cinq departs
+d'extension (GND, +5V, SDA, SCL) et les deux resistances de 4,7 kohms vers le +5V issu du
+convertisseur. Retirer les resistances de tirage des modules ajoutes, ou n'en garder que
+deux ou trois jeux au total sur le bus.
+
+![Schema de cablage](../ModuleActionneurs/img/schema_cablage.png)
+
+![Vue realiste du montage](../ModuleActionneurs/img/vue_realiste.jpg)
+
+Les brochages Nano ci-dessous sont conserves pour memoire.
+
 ### Propulsion
 
 | Signal | Broche |
