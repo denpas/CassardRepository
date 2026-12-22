@@ -4,7 +4,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Polygon as MPoly, Circle, FancyArrowPatch
 
-# Documentation de la carte : docs/Carte_Tourelle100mm à la racine du dépôt
+# Documentation de la carte : docs/Carte_Propulsion à la racine du dépôt
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "..", "docs", "Carte_Propulsion", "img")
 os.makedirs(OUT, exist_ok=True)
 LW = 1.1
