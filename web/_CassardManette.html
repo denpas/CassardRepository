@@ -1,0 +1,316 @@
+<!doctype html>
+
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Manette — Cassard</title>
+		<link rel="stylesheet" href="app.css">
+		<script src="_cassard-link.js"></script>
+		<script src="_cassard-gamepad.js"></script>
+		<script>CassardLink.requireKey();</script>
+		<style>
+			.pad-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-top: 18px; padding: 18px 20px; }
+			.pad-card h2 { color: var(--navy); font-size: 17px; margin: 0 0 10px; }
+			.pad-switch { align-items: center; display: flex; gap: 12px; }
+			.pad-switch input { height: 24px; width: 24px; }
+			.pad-status { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+			.pad-status.ok { color: #1a7a43; font-weight: 700; }
+			.pad-live { display: grid; gap: 14px; grid-template-columns: 1fr; }
+			.pad-axes { display: grid; gap: 6px; }
+			.pad-axis { align-items: center; display: grid; font-size: 12px; gap: 8px; grid-template-columns: 52px 1fr 42px; }
+			.pad-bar { background: #e8edf2; border-radius: 6px; height: 12px; position: relative; }
+			.pad-bar i { background: var(--blue); border-radius: 6px; bottom: 0; position: absolute; top: 0; }
+			.pad-bar::after { background: #9aa8b6; bottom: -2px; content: ""; left: 50%; position: absolute; top: -2px; width: 1px; }
+			.pad-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+			.pad-button { background: #e8edf2; border-radius: 8px; color: #61707f; font-size: 11px; font-weight: 700; padding: 5px 8px; }
+			.pad-button.on { background: #e6a744; color: #142741; }
+			.pad-row { border-top: 1px solid var(--line); display: grid; gap: 8px 10px; grid-template-columns: 1fr; padding: 11px 0; }
+			.pad-row:first-of-type { border-top: 0; }
+			.pad-row strong { color: var(--navy); font-size: 14px; }
+			.pad-row small { color: var(--muted); display: block; font-size: 12px; }
+			.pad-bind { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+			.pad-value { color: #142741; font: 700 13px ui-monospace, Menlo, monospace; min-width: 76px; }
+			.pad-bind label { align-items: center; display: inline-flex; font-size: 12px; gap: 4px; }
+			
+			button.pad-small { background: #eef2f6; border: 1px solid var(--line); border-radius: 8px; color: #142741; cursor: pointer; font-size: 12px; font-weight: 700; padding: 7px 10px; }
+			button.pad-small.waiting { background: #e6a744; border-color: #e6a744; }
+			.pad-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+			input[type=range] { width: 100%; }
+		</style>
+	</head>
+	<body>
+		<header class="app-header">
+			<a class="brand" href="_CassardMenu.html"><span class="brand-mark">C</span>CASSARD</a>
+			<div class="header-title">Manette</div>
+			<a class="header-menu" href="_CassardMenu.html">Tableau de bord</a>
+		</header>
+		<main class="page-shell">
+			<div class="eyebrow">Réglages</div>
+			<h1 class="page-heading">Manette de jeu</h1>
+			<p class="page-intro">Pilotez le bateau avec une manette PS4 ou PS5 couplée en Bluetooth à ce téléphone. Les réglages sont gardés sur cet appareil.</p>
+
+			<section class="pad-card">
+				<h2>Activation</h2>
+				<label class="pad-switch"><input type="checkbox" id="pad-enabled"><span>Autoriser le pilotage à la manette</span></label>
+				<p class="pad-status" id="pad-status" role="status">Aucune manette détectée. Appuyez sur une touche de la manette.</p>
+			</section>
+
+			<section class="pad-card">
+				<h2>Manette en direct</h2>
+				<div class="pad-live">
+					<div class="pad-axes" id="pad-axes"></div>
+					<div class="pad-buttons" id="pad-buttons"></div>
+				</div>
+			</section>
+
+			<section class="pad-card">
+				<h2>Affectation des commandes</h2>
+				<div id="pad-rows"></div>
+				<p class="pad-status">Zone morte des sticks : <strong id="dead-value"></strong></p>
+				<input type="range" id="dead" min="0" max="40" step="1" aria-label="Zone morte des sticks">
+				<div class="pad-actions">
+					<button class="app-button" type="button" id="pad-reset">Valeurs d'origine (PS4)</button>
+				</div>
+			</section>
+			<footer class="page-footer">CASSARD · Interface locale de pilotage</footer>
+		</main>
+
+		<script>
+			var cfg = CassardGamepad.config;
+			var enabled = document.getElementById("pad-enabled");
+			var padStatus = document.getElementById("pad-status");
+			var rows = {};
+			var cancelLearn = null;
+			var axisBars = [];
+			var buttonDots = [];
+
+			function bindingText(action, binding)
+			{
+				if(!binding)
+				{
+					return "—";
+				}
+				return action.type === "axis" ? "Axe " + binding.axis : "Bouton " + binding.button;
+			}
+
+			function stopLearning()
+			{
+				if(cancelLearn)
+				{
+					cancelLearn();
+					cancelLearn = null;
+				}
+				Object.keys(rows).forEach(function(id)
+				{
+					rows[id].assign.classList.remove("waiting");
+					rows[id].assign.textContent = "Assigner";
+				});
+			}
+
+			function makeBar()
+			{
+				var bar = document.createElement("div");
+				bar.className = "pad-bar";
+				bar.appendChild(document.createElement("i"));
+				return bar;
+			}
+
+			function setBar(bar, value)
+			{
+				var fill = bar.firstChild;
+				fill.style.left = (value < 0 ? 50 + value * 50 : 50) + "%";
+				fill.style.width = Math.abs(value) * 50 + "%";
+			}
+
+			function buildRows()
+			{
+				var holder = document.getElementById("pad-rows");
+				holder.textContent = "";
+				rows = {};
+				CassardGamepad.ACTIONS.forEach(function(action)
+				{
+					var row = document.createElement("div");
+					row.className = "pad-row";
+					var title = document.createElement("div");
+					title.innerHTML = "<strong></strong><small></small>";
+					title.firstChild.textContent = action.label;
+					title.lastChild.textContent = action.hint;
+					var bind = document.createElement("div");
+					bind.className = "pad-bind";
+					var value = document.createElement("span");
+					value.className = "pad-value";
+					bind.appendChild(value);
+					var invert = null;
+					if(action.type === "axis")
+					{
+						var label = document.createElement("label");
+						invert = document.createElement("input");
+						invert.type = "checkbox";
+						label.appendChild(invert);
+						label.appendChild(document.createTextNode("inverser"));
+						invert.addEventListener("change", function()
+						{
+							var binding = cfg().bindings[action.id];
+							if(binding)
+							{
+								binding.invert = invert.checked;
+								CassardGamepad.save();
+							}
+						});
+						bind.appendChild(label);
+					}
+					var assign = document.createElement("button");
+					assign.type = "button";
+					assign.className = "pad-small";
+					assign.textContent = "Assigner";
+					var clear = document.createElement("button");
+					clear.type = "button";
+					clear.className = "pad-small";
+					clear.textContent = "Effacer";
+					bind.appendChild(assign);
+					bind.appendChild(clear);
+					row.appendChild(title);
+					row.appendChild(bind);
+					var bar = null;
+					if(action.type === "axis")
+					{
+						bar = makeBar();
+						row.appendChild(bar);
+					}
+					holder.appendChild(row);
+					rows[action.id] = { action: action, value: value, assign: assign, invert: invert, bar: bar };
+
+					assign.addEventListener("click", function()
+					{
+						var waiting = assign.classList.contains("waiting");
+						stopLearning();
+						if(waiting)
+						{
+							return;
+						}
+						if(!CassardGamepad.pad())
+						{
+							padStatus.textContent = "Aucune manette détectée : appuyez d'abord sur une touche de la manette.";
+							return;
+						}
+						assign.classList.add("waiting");
+						assign.textContent = action.type === "axis" ? "Bougez le stick…" : "Appuyez sur la touche…";
+						cancelLearn = CassardGamepad.learn(action.type, function(binding)
+						{
+							cancelLearn = null;
+							cfg().bindings[action.id] = binding;
+							CassardGamepad.save();
+							refreshRows();
+							stopLearning();
+						});
+					});
+					clear.addEventListener("click", function()
+					{
+						stopLearning();
+						cfg().bindings[action.id] = null;
+						CassardGamepad.save();
+						refreshRows();
+					});
+				});
+				refreshRows();
+			}
+
+			function refreshRows()
+			{
+				Object.keys(rows).forEach(function(id)
+				{
+					var row = rows[id];
+					var binding = cfg().bindings[id];
+					row.value.textContent = bindingText(row.action, binding);
+					if(row.invert)
+					{
+						row.invert.checked = !!(binding && binding.invert);
+						row.invert.disabled = !binding;
+					}
+				});
+				enabled.checked = cfg().enabled;
+				document.getElementById("dead").value = Math.round(cfg().deadzone * 100);
+				document.getElementById("dead-value").textContent = Math.round(cfg().deadzone * 100) + " %";
+			}
+
+			enabled.addEventListener("change", function()
+			{
+				CassardGamepad.setEnabled(enabled.checked);
+			});
+			document.getElementById("dead").addEventListener("input", function(event)
+			{
+				cfg().deadzone = event.target.value / 100;
+				CassardGamepad.save();
+				refreshRows();
+			});
+			document.getElementById("pad-reset").addEventListener("click", function()
+			{
+				stopLearning();
+				CassardGamepad.reset();
+				refreshRows();
+			});
+
+			// Affichage en direct : axes bruts, touches, et valeur résolue de chaque commande.
+			function liveRefresh()
+			{
+				var gamepad = CassardGamepad.pad();
+				if(!gamepad)
+				{
+					padStatus.className = "pad-status";
+					padStatus.textContent = "Aucune manette détectée. Appuyez sur une touche de la manette.";
+					return;
+				}
+				padStatus.className = "pad-status ok";
+				padStatus.textContent = "Manette connectée : " + gamepad.id;
+				var axes = document.getElementById("pad-axes");
+				while(axisBars.length < gamepad.axes.length)
+				{
+					var line = document.createElement("div");
+					line.className = "pad-axis";
+					var name = document.createElement("span");
+					name.textContent = "Axe " + axisBars.length;
+					var bar = makeBar();
+					var number = document.createElement("span");
+					line.appendChild(name);
+					line.appendChild(bar);
+					line.appendChild(number);
+					axes.appendChild(line);
+					axisBars.push({ bar: bar, number: number });
+				}
+				gamepad.axes.forEach(function(value, index)
+				{
+					setBar(axisBars[index].bar, value);
+					axisBars[index].number.textContent = value.toFixed(2);
+				});
+				var holder = document.getElementById("pad-buttons");
+				while(buttonDots.length < gamepad.buttons.length)
+				{
+					var dot = document.createElement("span");
+					dot.className = "pad-button";
+					dot.textContent = "B" + buttonDots.length;
+					holder.appendChild(dot);
+					buttonDots.push(dot);
+				}
+				gamepad.buttons.forEach(function(button, index)
+				{
+					buttonDots[index].classList.toggle("on", button.pressed || button.value > 0.3);
+				});
+				var view = CassardGamepad.snapshot(gamepad);
+				Object.keys(rows).forEach(function(id)
+				{
+					var row = rows[id];
+					if(row.bar)
+					{
+						setBar(row.bar, view.value(id));
+					}
+					row.value.style.color = row.action.type === "button" && view.pressed(id) ? "#c47a00" : "";
+				});
+			}
+
+			buildRows();
+			setInterval(liveRefresh, 50);
+			window.addEventListener("storage", function() { stopLearning(); refreshRows(); });
+		</script>
+	</body>
+</html>

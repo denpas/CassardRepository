@@ -38,6 +38,12 @@ Les pages sont servies telles qu'elles sont dans le dépôt ; seul le port
 WebSocket de `_cassard-link.js` est remplacé à la volée. Une modification de
 l'interface se voit donc en rechargeant la page, sans régénérer `PagesWeb.h`.
 
+## Manette de jeu
+
+Une manette branchée en USB au Mac pilote l'application du simulateur : activer
+l'option dans l'écran « Manette » du tableau de bord de l'application (appuyer
+d'abord sur une touche pour que le navigateur la détecte).
+
 ## Limites
 
 Le simulateur reproduit la logique des firmwares, pas le matériel : ni le Wi-Fi

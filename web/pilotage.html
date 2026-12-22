@@ -79,16 +79,15 @@
 			// mot de passe saisi ; chaque écran s'affiche dans un cadre qui reste chargé
 			// (pas de coupure de liaison ni de perte de réglage en changeant d'écran).
 			var SCREENS = ["_CassardMenu.html", "_CassardPropulsion.html", "_CassardTourelle.html",
-				"_CassardDebug.html"];
+				"_CassardManette.html", "_CassardDebug.html"];
 			var frames = {};
 			var boat = null;
 
-			function show(file)
+			// Écrans chargés dès le départ, même masqués : la manette pilote la propulsion, la
+			// tourelle et l'alimentation quel que soit l'écran affiché.
+			var PRELOADED = ["_CassardMenu.html", "_CassardPropulsion.html", "_CassardTourelle.html"];
+			function load(file)
 			{
-				if(SCREENS.indexOf(file) < 0)
-				{
-					file = SCREENS[0];
-				}
 				if(!frames[file])
 				{
 					var frame = document.createElement("iframe");
@@ -98,6 +97,14 @@
 					document.body.appendChild(frame);
 					frames[file] = frame;
 				}
+			}
+			function show(file)
+			{
+				if(SCREENS.indexOf(file) < 0)
+				{
+					file = SCREENS[0];
+				}
+				load(file);
 				for(var name in frames)
 				{
 					frames[name].classList.toggle("active", name === file);
@@ -140,6 +147,7 @@
 					show(decodeURIComponent(location.hash.slice(1)));
 				});
 				show(decodeURIComponent(location.hash.slice(1)));
+				PRELOADED.forEach(load);
 			}
 		</script>
 	</body>

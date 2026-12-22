@@ -7,6 +7,7 @@
 		<title>Centre de pilotage — Cassard</title>
 		<link rel="stylesheet" href="app.css">
 		<script src="_cassard-link.js"></script>
+		<script src="_cassard-gamepad.js"></script>
 		<script>CassardLink.requireKey();</script>
 	</head>
 	<body>
@@ -42,6 +43,12 @@
 					<p>Réglez l’azimut et l’élévation de la tourelle.</p>
 					<span class="module-link">Ouvrir le module&nbsp; →</span>
 				</a>
+				<a class="module-card" href="_CassardManette.html">
+					<span class="module-index">03 / MANETTE</span>
+					<h2>Manette de jeu</h2>
+					<p>Activez le pilotage à la manette PS4 et réglez ses boutons et ses sticks.</p>
+					<span class="module-link">Régler la manette&nbsp; →</span>
+				</a>
 				<a class="module-card secondary" href="_CassardDebug.html">
 					<span class="module-index">OUTILS TECHNIQUES</span>
 					<h2>Console</h2>
@@ -73,6 +80,15 @@
 				powerButton.textContent = state ? state.button : "Démarrer";
 				powerButton.disabled = !state || !state.enabled;
 			}
+
+			// Manette : la touche affectée démarre ou coupe la puissance, comme le bouton.
+			CassardGamepad.start(function(pad)
+			{
+				if(pad && pad.edge("relay") && !powerButton.disabled)
+				{
+					powerButton.click();
+				}
+			});
 
 			var ws = CassardLink.open();
 			ws.onpower = showPower;

@@ -11,6 +11,7 @@
 		<link rel="stylesheet" href="app.css">
 		<script src="_cassard-link.js"></script>
 		<script src="_cassard-trim.js"></script>
+		<script src="_cassard-gamepad.js"></script>
 		<script>CassardLink.requireKey();</script>
 	</head>
 	<body class="control-page helm-page">
@@ -718,6 +719,65 @@
 				{
 					returnJoystickToNeutral();
 					event.preventDefault();
+				}
+			});
+
+			// ---------- Manette ----------
+			// Le stick commande puissance et direction tant qu'il est écarté du neutre ; revenu au
+			// neutre, la manette rend la main et le pupitre s'arrête. Le toucher reste prioritaire.
+			var padControlled = false;
+			var padBadge = document.createElement("span");
+			padBadge.className = "pad-badge";
+			padBadge.textContent = "MANETTE";
+			padBadge.hidden = true;
+			document.querySelector(".app-header").appendChild(padBadge);
+
+			CassardGamepad.start(function(pad)
+			{
+				padBadge.hidden = !pad;
+				if(joystickPointer !== null)
+				{
+					return;
+				}
+				if(!pad)
+				{
+					if(padControlled)
+					{
+						padControlled = false;
+						returnJoystickToNeutral();
+					}
+					return;
+				}
+				if(pad.edge("stop"))
+				{
+					padControlled = false;
+					returnJoystickToNeutral();
+					return;
+				}
+				if(pad.edge("reactUp"))
+				{
+					setProportion(proportion + 1);
+				}
+				if(pad.edge("reactDown"))
+				{
+					setProportion(proportion - 1);
+				}
+				var wantedPower = Math.round(pad.value("throttle") * 100);
+				var wantedDirection = Math.round(pad.value("rudder") * 90);
+				if(wantedPower !== 0 || wantedDirection !== 0)
+				{
+					padControlled = true;
+					if(wantedPower !== power || wantedDirection !== direction)
+					{
+						power = wantedPower;
+						direction = wantedDirection;
+						scheduleControls();
+					}
+				}
+				else if(padControlled)
+				{
+					padControlled = false;
+					returnJoystickToNeutral();
 				}
 			});
 

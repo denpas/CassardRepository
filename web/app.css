@@ -1388,3 +1388,19 @@ body.turret-page {
 	right: 0;
 	text-align: center;
 }
+
+/* Indicateur de manette (écrans de commande) */
+.pad-badge {
+	background: #e6a744;
+	border-radius: 6px;
+	color: #142741;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	margin-left: 8px;
+	padding: 3px 6px;
+}
+
+.pad-badge[hidden] {
+	display: none;
+}

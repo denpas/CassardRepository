@@ -131,6 +131,36 @@ tribord) ; l'élévation servo vaut l'angle du canon (0 à 80). **Le sens de
 rotation réel du servo d'azimut et la course mécanique jusqu'à 80° doivent être
 vérifiés sur la maquette** avant usage.
 
+
+### Manette de jeu — `web/_CassardManette.html`, `web/_cassard-gamepad.js`
+
+Option : une manette PS4 ou PS5, couplée en Bluetooth à l'iPhone (en USB sur un
+ordinateur), peut piloter le bateau. L'application la lit par l'API Gamepad du
+navigateur et envoie les mêmes trames signées que le toucher ; le firmware ne
+change pas. Rien n'est piloté tant que la case « Autoriser le pilotage à la
+manette » de l'écran Manette n'est pas cochée.
+
+- **Écran Manette** (carte « Manette de jeu » du tableau de bord) : activation, état
+  de la manette, affichage en direct des axes et des touches, affectation de
+  chaque commande (bouton « Assigner », puis bouger le stick ou appuyer sur la
+  touche), inversion d'un axe, zone morte des sticks, retour aux valeurs d'origine.
+  Les réglages sont gardés dans le `localStorage` de l'appareil.
+- **Propulsion** : stick gauche vertical = puissance, horizontal = direction (valeurs
+  du manche tactile), croix haut / bas = réactivité, croix = arrêt immédiat. Des
+  gâchettes peuvent s'ajouter à la puissance. Le stick revenu au neutre rend la
+  main : arrêt moteur et barre au centre. Le toucher du manche reste prioritaire.
+- **Tourelle** : stick droit = vitesse d'azimut et d'élévation (la tourelle reste en
+  place quand le stick est lâché), rond = recentrer.
+- **Tableau de bord** : Options démarre ou coupe la puissance.
+- **Tous les écrans** : une fois l'option validée, la manette pilote propulsion, tourelle
+  et alimentation quel que soit l'écran affiché (la coquille garde les trois écrans de
+  commande chargés en arrière-plan).
+- **Sécurité** : débrancher la manette ou désactiver l'option ramène la propulsion à l'arrêt.
+  Un badge « MANETTE » s'affiche dans l'en-tête quand elle pilote.
+
+Affectation d'origine (DualShock 4, mappage standard) : axes 0 et 1 = stick
+gauche, 2 et 3 = stick droit ; touches 0 croix, 1 rond, 9 Options, 12 / 13 haut / bas.
+
 ### 5. Console — `web/_CassardDebug.html`
 
 Permet de saisir une trame brute (par exemple `2,14,255`), de l'envoyer sur la

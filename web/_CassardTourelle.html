@@ -11,6 +11,7 @@
 		<link rel="stylesheet" href="app.css">
 		<script src="_cassard-link.js"></script>
 		<script src="_cassard-trim.js"></script>
+		<script src="_cassard-gamepad.js"></script>
 		<script>CassardLink.requireKey();</script>
 	</head>
 	<body class="control-page helm-page turret-page">
@@ -365,6 +366,50 @@
 				0, ELEVATION_MAX,
 				function() { return elevation; },
 				function(value) { if(value !== elevation) { elevation = value; scheduleTurret(); } });
+
+			// ---------- Manette ----------
+			// Les sticks règlent la vitesse de rotation et de montée : lâchés, la tourelle reste en place.
+			var AZIMUTH_SPEED = 45;     // degrés par seconde à fond de course
+			var ELEVATION_SPEED = 30;
+			var azimuthFloat = rotation;
+			var elevationFloat = elevation;
+			var padBadge = document.createElement("span");
+			padBadge.className = "pad-badge";
+			padBadge.textContent = "MANETTE";
+			padBadge.hidden = true;
+			document.querySelector(".app-header").appendChild(padBadge);
+
+			CassardGamepad.start(function(pad, seconds)
+			{
+				padBadge.hidden = !pad;
+				if(!pad)
+				{
+					return;
+				}
+				if(Math.round(azimuthFloat) !== rotation)
+				{
+					azimuthFloat = rotation;
+				}
+				if(Math.round(elevationFloat) !== elevation)
+				{
+					elevationFloat = elevation;
+				}
+				if(pad.edge("turretCenter"))
+				{
+					azimuthFloat = 0;
+					elevationFloat = 0;
+				}
+				azimuthFloat = Math.max(-AZIMUTH_LIMIT, Math.min(AZIMUTH_LIMIT, azimuthFloat + pad.value("azimuth") * AZIMUTH_SPEED * seconds));
+				elevationFloat = Math.max(0, Math.min(ELEVATION_MAX, elevationFloat + pad.value("elevation") * ELEVATION_SPEED * seconds));
+				var newRotation = Math.round(azimuthFloat);
+				var newElevation = Math.round(elevationFloat);
+				if(newRotation !== rotation || newElevation !== elevation)
+				{
+					rotation = newRotation;
+					elevation = newElevation;
+					scheduleTurret();
+				}
+			});
 
 			connectToBoat();
 			render();
